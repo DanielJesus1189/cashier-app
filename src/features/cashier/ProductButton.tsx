@@ -11,16 +11,19 @@ type Props = {
   onOpenQuantity: () => void;
 };
 
-const categoryColors = new Map([
-  ['food', { fill: '#ffc86a', border: '#7d4a09', pressed: '#f4af40' }],
-  ['beverages', { fill: '#67dfce', border: '#205f59', pressed: '#45c6b3' }],
-  ['shots', { fill: '#c9a7ff', border: '#604184', pressed: '#b38af0' }],
-]);
+const categoryColors = [
+  { fill: '#ffc86a', border: '#7d4a09', pressed: '#f4af40' },
+  { fill: '#67dfce', border: '#205f59', pressed: '#45c6b3' },
+  { fill: '#c9a7ff', border: '#604184', pressed: '#b38af0' },
+  { fill: '#a7d6ff', border: '#2c527a', pressed: '#84c1f3' },
+  { fill: '#f6acca', border: '#853c65', pressed: '#ee90b8' },
+  { fill: '#c9e68c', border: '#526b28', pressed: '#b4d86c' },
+];
 
 export default function ProductButton({ name, unitCents, categoryId, onPress, onOpenQuantity }: Props) {
   const [tileSize, setTileSize] = useState(0);
   const price = formatEuros(unitCents);
-  const category = categoryColors.get(categoryId);
+  const category = categoryColors[(Number(categoryId) - 1) % categoryColors.length];
   const nameSize = tileSize === 0 ? 16 : Math.max(14, Math.min(34, Math.round(tileSize * 0.13)));
   const priceSize = Math.max(12, Math.round(nameSize * 0.8));
 

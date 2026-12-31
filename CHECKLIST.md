@@ -16,10 +16,10 @@ Start with the first unchecked item. Work within one authorized phase at a time.
 
 ## Phase 3 — Editable catalog
 
-- [ ] Add expo-sqlite. Create categories and products with stable IDs, category links and prices in cents. Initialize safely on repeated launches. Remove temporary products from normal use.
-- [ ] Provide simple forms to create and rename tabs, add products and edit names, prices and category assignments. Show how to add the first category when empty.
-- [ ] Verify that a new tab and product survive a restart. Rename the tab and move the product. Confirm 2,50 and 2.50 both store 250 cents. Reject blank names and malformed prices.
-- [ ] Verify that a price edit leaves an existing order line unchanged and applies to a new order.
+- [x] Add expo-sqlite. Create categories and products with stable IDs, category links and prices in cents. Initialize safely on repeated launches. Remove temporary products from normal use.
+- [x] Provide separate forms to create and rename categories, add products and edit names, prices and category assignments. Show how to add the first category when empty.
+- [x] Verify that a new category and product survive a restart. Rename the category and move the product. Confirm 2,50 and 2.50 both store 250 cents. Reject blank names and malformed prices.
+- [x] Verify that a price edit leaves an existing order line unchanged and applies to a new order.
 
 ## Phase 4 — Cash and ATM
 
@@ -61,3 +61,5 @@ Append a row after each work session. Use one row per check if needed. Record th
 | 2026-12-31 | 2 | Replaced the Clear order text with a larger, high-contrast C button. | TypeScript and Chrome DevTools passed. Verified the accessible label, minimum touch size, contrast, pressed and disabled states, clearing on phone and tablet, and order regressions. | Phase 3 starts with the SQLite catalog. |
 | 2026-12-31 | 2 | Removed the single-tap delay and kept the product grid from re-rendering on order changes. | TypeScript and Chrome DevTools passed. The first tap and a scripted burst of 20 taps each updated the order within the 200 ms test limit, with exact totals. Verified double-tap cancellation and confirmation, clear order, quantity editing, and responsive layout. | Phase 3 starts with the SQLite catalog. |
 | 2026-12-31 | 2 | Increased interface text size and weight and gave the order quantity controls a light gray fill. | TypeScript and Chrome DevTools passed. Verified text contrast, light gray controls, direct quantity entry, touch targets, and the existing tile layout and order checks. | Phase 3 starts with the SQLite catalog. |
+| 2026-12-31 | 3 | Added an empty SQLite catalog and separate category and product editors. The cashier keeps one All items tab with category-colored tiles. | TypeScript and Chrome passed with a disposable SQLite database using the real WebAssembly driver. Verified a full browser restart, category rename and product move, both decimal separators, invalid input and foreign keys, and an existing €2.50 order line remaining unchanged after a price edit to €3.00. A new line used €3.00. Android runtime checks were outside this browser run. | Phase 4 starts with recording Cash and ATM sales. |
+| 2026-12-31 | 3 | Added a tab for every saved category alongside All items. | TypeScript and Chrome passed with a disposable SQLite catalog. Verified filtering, empty tabs, category renaming, product moves, scrolling on narrow screens, and preservation of the order and selected category across rotation and order navigation. | Phase 4 starts with recording Cash and ATM sales. |

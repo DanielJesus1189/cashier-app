@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import {
   BackHandler,
   Platform,
@@ -11,6 +11,9 @@ import {
 } from 'react-native';
 import type { Product } from '../../types/product';
 import { formatEuros } from '../../utils/currency';
+import CatalogScreen from '../catalog/CatalogScreen';
+import { CatalogButton } from '../catalog/CatalogControls';
+import useCatalog from '../catalog/useCatalog';
 import MenuTab from './MenuTab';
 import OrderPanel from './OrderPanel';
 import ProductGrid from './ProductGrid';
@@ -18,21 +21,17 @@ import ProductQuantityDialog from './ProductQuantityDialog';
 import { getOrderTotals, initialOrder, orderReducer } from './order';
 import { colors } from './theme';
 
-const products: Product[] = [
-  { id: 'snack', categoryId: 'food', name: 'Mixed nuts', unitCents: 320 },
-  { id: 'veg-sandwich', categoryId: 'food', name: 'Roasted vegetable and hummus sandwich', unitCents: 520 },
-  { id: 'ham-toastie', categoryId: 'food', name: 'Ham and cheese toastie', unitCents: 450 },
-  { id: 'lemonade', categoryId: 'beverages', name: 'Lemonade', unitCents: 250 },
-  { id: 'water', categoryId: 'beverages', name: 'Sparkling water', unitCents: 180 },
-  { id: 'espresso', categoryId: 'beverages', name: 'Espresso', unitCents: 120 },
-  { id: 'ginger-shot', categoryId: 'shots', name: 'Ginger shot', unitCents: 200 },
-  { id: 'lemon-shot', categoryId: 'shots', name: 'Lemon shot', unitCents: 220 },
-  { id: 'turmeric-shot', categoryId: 'shots', name: 'Turmeric shot', unitCents: 240 },
-];
-
 export default function CashierScreen() {
   const { width, height } = useWindowDimensions();
   const [orderOpen, setOrderOpen] = useState(false);
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const { catalog, loadFailed, retry, updateCategory, updateProduct } = useCatalog();
+  const products = catalog?.products;
+  const visibleProducts = useMemo(() => selectedCategoryId === null
+    ? products
+    : products?.filter((product) => product.categoryId === selectedCategoryId),
+  [products, selectedCategoryId]);
   const [{ lines, quantityProduct }, dispatchOrder] = useReducer(orderReducer, initialOrder);
   const isAndroid = Platform.OS === 'android';
   // Edge-to-edge Android windows can place navigation controls along either side in landscape.
@@ -52,6 +51,11 @@ export default function CashierScreen() {
   const maxQuantity = quantityUnitCents > 0
     ? Math.min(remainingUnits, Math.floor((Number.MAX_SAFE_INTEGER - totalCents) / quantityUnitCents))
     : remainingUnits;
+  const androidInsets = isAndroid && {
+    paddingTop: StatusBar.currentHeight ?? 0,
+    paddingBottom: 48,
+    paddingHorizontal: sideClearance,
+  };
 
   const tapProduct = useCallback((product: Product) => {
     dispatchOrder({ type: 'tap', product, time: performance.now() });
@@ -62,7 +66,7 @@ export default function CashierScreen() {
   }, []);
 
   useEffect(() => {
-    if (wide || !orderOpen) return;
+    if (!isAndroid || wide || !orderOpen || catalogOpen) return;
 
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       setOrderOpen(false);
@@ -70,29 +74,57 @@ export default function CashierScreen() {
     });
 
     return () => subscription.remove();
-  }, [wide, orderOpen]);
+  }, [isAndroid, wide, orderOpen, catalogOpen]);
+
+  if (catalogOpen && catalog) {
+    return (
+      <View style={[styles.screen, androidInsets]}>
+        <CatalogScreen
+          categories={catalog.categories}
+          products={catalog.products}
+          onSaveCategory={updateCategory}
+          onSaveProduct={updateProduct}
+          onClose={() => setCatalogOpen(false)}
+        />
+      </View>
+    );
+  }
 
   return (
-    <View
-      style={[
-        styles.screen,
-        wide && styles.wide,
-        isAndroid && {
-          paddingTop: StatusBar.currentHeight ?? 0,
-          paddingBottom: 48,
-          paddingHorizontal: sideClearance,
-        },
-      ]}
-    >
+    <View style={[styles.screen, wide && styles.wide, androidInsets]}>
       {showMenu && (
         <View style={styles.menu}>
-          <MenuTab />
-          <ProductGrid
-            columns={columns}
-            products={products}
-            onProductPress={tapProduct}
-            onOpenQuantity={openProductQuantity}
+          <MenuTab
+            categories={catalog?.categories ?? []}
+            selectedId={selectedCategoryId}
+            onSelect={(id) => {
+              if (id === selectedCategoryId) return;
+              dispatchOrder({ type: 'endTap' });
+              setSelectedCategoryId(id);
+            }}
+            onOpenCatalog={catalog ? () => {
+              dispatchOrder({ type: 'endTap' });
+              setCatalogOpen(true);
+            } : undefined}
           />
+          {visibleProducts && visibleProducts.length > 0 ? (
+            <ProductGrid
+              key={selectedCategoryId ?? 'all'}
+              columns={columns}
+              products={visibleProducts}
+              onProductPress={tapProduct}
+              onOpenQuantity={openProductQuantity}
+            />
+          ) : (
+            <View style={styles.menuStatus}>
+              <Text accessibilityLiveRegion="polite" style={styles.statusLabel}>
+                {catalog
+                  ? (selectedCategoryId === null ? 'Add products in Catalog.' : 'No products in this category.')
+                  : (loadFailed ? 'Could not open the catalog.' : 'Loading catalog…')}
+              </Text>
+              {loadFailed && <CatalogButton label="Retry" onPress={retry} />}
+            </View>
+          )}
         </View>
       )}
       {showOrder && (
@@ -140,6 +172,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   wide: { flexDirection: 'row' },
   menu: { flex: 1, minWidth: 0 },
+  menuStatus: { alignItems: 'flex-start', padding: 16, gap: 8 },
+  statusLabel: { color: colors.text, fontSize: 18, fontWeight: '600' },
   orderWide: { width: 320, borderLeftWidth: StyleSheet.hairlineWidth, borderColor: colors.divider },
   orderFull: { flex: 1 },
   orderBar: {
