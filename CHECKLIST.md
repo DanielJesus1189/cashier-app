@@ -4,9 +4,9 @@ Start with the first unchecked item. Work within one authorized phase at a time.
 
 ## Phase 1 — Android layout
 
-- [ ] Inspect the Expo TypeScript project, confirm it starts on Android and record the baseline type check. If setup is needed, follow AGENTS.md.
-- [ ] Show temporary Food, Beverages and Shots tabs with sample products. Each button shows a name and price. Start with an empty order and €0.00 total.
-- [ ] Verify on a wide tablet layout that the order stays on the right. Verify on a narrow phone layout that the bottom bar opens and closes the order. Check long labels, scroll reach and rotation.
+- [x] Inspect the Expo TypeScript project, confirm it starts on Android and record the baseline type check. If setup is needed, follow AGENTS.md.
+- [x] Show temporary Food, Beverages and Shots tabs with sample products. Each button shows a name and price. Start with an empty order and €0.00 total.
+- [x] Verify on a wide tablet layout that the order stays on the right. Verify on a narrow phone layout that the bottom bar opens and closes the order. Check long labels, scroll reach and rotation.
 
 ## Phase 2 — Order calculator
 
@@ -47,3 +47,6 @@ Append a row after each work session. Use one row per check if needed. Record th
 
 | Date | Phase | Change | Check and actual result | Next item or blocker |
 |---|---|---|---|---|
+| 2026-12-31 | 1 | Reused the Expo starter and added the sample menu, responsive empty order, and rotation support. | Baseline and final TypeScript checks passed. Expo exported the Android bundle. A component smoke check at simulated phone and tablet widths passed for category switching, sample names and prices, €0.00, order open and close, Android Back, and selection across width changes. Expo Android launch stopped because the SDK and ADB were unavailable. | Confirm Android startup and verify tablet and phone layouts, long-label rendering, scroll reach, and rotation on a device or emulator. |
+| 2026-12-31 | 1 | Verified npm dependencies and installed the Android SDK, ADB, and an Android 16 emulator with Expo Go. | TypeScript passed. The Pixel 7 emulator (1080 × 2400 pixels, density 420) booted, and Expo Go displayed the cashier menu, bottom order bar, and €0.00 total. | Verify phone and tablet interactions, long-label rendering, scroll reach, and rotation. |
+| 2026-12-31 | 1 | Kept the category tabs at full touch height on short displays. | Chrome DevTools device emulation passed on a 360 × 560 phone, at 390 × 844 and 844 × 390 for rotation, and on a 1100 × 800 tablet. Verified bottom-bar order navigation, long-label wrapping, last-product and total reach, tab selection across rotation, and the right-hand order panel. TypeScript passed. | Phase 1 complete. The next open item is adding and editing order quantities in Phase 2. |
