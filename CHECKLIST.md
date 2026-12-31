@@ -1,0 +1,49 @@
+# Cashier implementation checklist
+
+Start with the first unchecked item. Work within one authorized phase at a time. A phase is complete when every box has evidence in the work log. Keep blocked checks open. Use a disposable database for every example.
+
+## Phase 1 — Android layout
+
+- [ ] Inspect the Expo TypeScript project, confirm it starts on Android and record the baseline type check. If setup is needed, follow AGENTS.md.
+- [ ] Show temporary Food, Beverages and Shots tabs with sample products. Each button shows a name and price. Start with an empty order and €0.00 total.
+- [ ] Verify on a wide tablet layout that the order stays on the right. Verify on a narrow phone layout that the bottom bar opens and closes the order. Check long labels, scroll reach and rotation.
+
+## Phase 2 — Order calculator
+
+- [ ] Tap a product to add one. Repeated taps increase its quantity. Provide + and − controls, direct quantity entry, removal and clear order.
+- [ ] Keep the same order across tab switches and rotation. Calculate each line and the total in integer cents. Disable checkout when empty.
+- [ ] Verify two €2.50 drinks and one €3.20 snack total €8.20. Change drinks to three for €10.70. Remove the snack for €7.50. Clear for €0.00. Reject fractional or negative quantities.
+
+## Phase 3 — Editable catalog
+
+- [ ] Add expo-sqlite. Create categories and products with stable IDs, category links and prices in cents. Initialize safely on repeated launches. Remove temporary products from normal use.
+- [ ] Provide simple forms to create and rename tabs, add products and edit names, prices and category assignments. Show how to add the first category when empty.
+- [ ] Verify that a new tab and product survive a restart. Rename the tab and move the product. Confirm 2,50 and 2.50 both store 250 cents. Reject blank names and malformed prices.
+- [ ] Verify that a price edit leaves an existing order line unchanged and applies to a new order.
+
+## Phase 4 — Cash and ATM
+
+- [ ] Record one method per sale. Save the sale and its lines atomically. Clear only after success and prevent duplicate taps.
+- [ ] Verify that rapid double taps create one sale. Simulate a failed write in a test database. Confirm no partial sale, an intact order and exactly one sale after a successful retry.
+- [ ] Record one Cash and one ATM sale. Restart and confirm both persisted with their original prices, quantities and methods.
+
+## Phase 5 — Daily statistics
+
+- [ ] Show today's total, Cash and ATM subtotals, and plain rows for product, quantity sold and revenue. Show zeroes for an empty day.
+- [ ] On a fresh test day record two drinks at €2.50 plus one snack at €3.20 as Cash. Change the drink price to €3.00 and sell one via ATM.
+- [ ] Confirm three drinks worth €8.00, one snack worth €3.20, Cash €8.20, ATM €3.00 and total €11.20. Confirm the same figures after reopening.
+- [ ] Verify that a sale at 23:59 and another at 00:00 local time count toward different days. Exclude unfinished orders and failed writes.
+
+## Phase 6 — Offline Android check
+
+- [ ] Run the project type check and any existing tests. Record actual results and resolve failures affecting this scope.
+- [ ] On an installed standalone Android build, disconnect from the development server, enable airplane mode and cold-start. Create a product, complete both payment methods, close and reopen. Verify catalog and totals without network access.
+- [ ] Repeat the main flow on tablet and phone layouts. Check that long orders scroll, the keyboard does not hide form actions, rotation preserves quantities and checkout stays reachable.
+- [ ] Record devices or emulator sizes, build tested and outstanding issues. Leave any untested device or offline check open.
+
+## Work log
+
+Append a row after each work session. Use one row per check if needed. Record the observed result, including any failure or missing device.
+
+| Date | Phase | Change | Check and actual result | Next item or blocker |
+|---|---|---|---|---|

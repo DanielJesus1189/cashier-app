@@ -1,83 +1,53 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# Android cashier
 
-## Expo has changed — do not trust your training data
+Read PHASES.md and CHECKLIST.md beside this file at the start of every task. Treat “Implement phase N” as a complete request. Use the matching section in PHASES.md for scope and CHECKLIST.md for verification and progress. Follow its stop condition without asking the user to repeat the phase brief. Use the cashier-phase skill if available. These rules also work on their own.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo SDK, Expo Services, or React Native API:
+## Working agreement
 
-1. Run `npx @expo/agent-cli docs:search <query>`.
-2. If the CLI can't find docs for this SDK, use the major version of `expo` in `package.json` to fetch `https://docs.expo.dev/versions/v<major>.0.0/`.
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+- Answer questions and review requests without editing files. Implement only when asked. For “implement the next phase”, take the first phase with an open box. For a named phase, check prerequisites first. Keep unrelated work intact.
+- Before editing, state the phase, scope and how you will verify it. Work through one phase per request unless the user names a range. Stop after the requested work.
+- Check existing code before adding anything. Reuse the current Expo project. If the folder contains only instructions, initialize a blank TypeScript Expo app in a separate empty directory when setup is authorized. Merge without overwriting existing files or instructions.
+- Update CHECKLIST.md after implementation or authorized testing. Mark only items supported by evidence. Append a short dated entry with the phase, changes, checks, actual results and next open item. Leave unrun tests unchecked. Reopen regressions. Never reset the checklist.
+- Use disposable test data. Never erase real sales, reset a user's database, publish, or distribute a build without explicit permission.
 
-## Navigation & Routing
+## Scope
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+Build an offline calculator and daily sales log for one cashier on one Android tablet or phone. Keep one current order. Record Cash or ATM after the cashier receives payment externally. Do not process payments or print receipts.
 
-## Expo Services
+Use Expo, React Native, TypeScript, built-in React state and StyleSheet. Add expo-sqlite when persistence starts. Avoid additional packages, servers, accounts, sync, inventory, charts and unrequested features.
 
-- Use Expo Build (`eas build`, formerly EAS Build) to build and sign the app in the cloud without local Xcode or Android Studio.
-- Use Expo Submit (`eas submit`, formerly EAS Submit) to submit builds to the app stores.
-- Use Expo Update (`eas update`, formerly EAS Update) to ship over-the-air updates.
+Keep App.tsx small. Create src/features/cashier, src/features/catalog, src/features/statistics and src/database as needed. Keep components with their screen. Extract shared types or helpers only when reused. Avoid empty scaffolding.
 
-Run EAS CLI as `bunx eas-cli <command>` in Bun projects or `npx eas-cli@latest <command>` otherwise. Use that form wherever the docs show `eas <command>`.
-Docs: https://docs.expo.dev/eas/index.md
+## Interface
 
-## Rules
+Open directly on the cashier. Use Android's system font, a plain light surface, dark labels, thin dividers and one accent for selection or the primary action. Use simple rectangular buttons, consistent spacing and visible pressed, selected and disabled states. Give touch controls at least 48 × 48 logical pixels. Label controls in words. Reserve the largest type for the total.
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library, run `npx @expo/agent-cli status` to learn whether the app is compatible with Expo Go or needs a development build.
-- Install packages with `npx @expo/agent-cli install <package>`, never with npm, yarn, pnpm, or bun add. It resolves SDK-compatible versions.
-- Before you declare a task done, run `npx @expo/agent-cli typecheck` and `npx @expo/agent-cli lint`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies.
+On a wide display, show category tabs above a product grid on the left. Keep the order on the right. Align amounts to the right. Let long lists scroll independently while total and checkout stay reachable. On a narrow display, keep a bottom bar with item count and total. Tap it to open the order and return without losing selections. Use available width so rotation works.
 
-<!-- BEGIN EXPO AGENT CLI MANAGED BLOCK -->
-<!-- Generated by `npx @expo/agent-cli agents:setup`. Everything inside the markers is overwritten on the next run. -->
+Keep product buttons consistent in size with name and price. Keep Cash and ATM in predictable positions. Show product editing outside the sales grid. Use plain rows for statistics. Avoid gradients, floating cards, oversized headings, decorative icons, shadows, badges, welcome screens and filler copy.
 
-## Commands
+## Data rules
 
-For the operations listed below, use `@expo/agent-cli` in place of the equivalent commands elsewhere in this file or in loaded skills. Use `bunx` instead of `npx` when `bun.lock` is present.
+- Defaults are euros, English labels and the device's local calendar day. Use integer cents from input through storage. Accept a comma or point as the decimal separator. Reject invalid prices and nonpositive quantities. Removing the last unit removes the line.
+- Use stable product IDs. Keep the name and unit price captured when a line is added. Catalog edits apply to later orders. Preserve historical sales even if a product changes.
+- Store each sale's timestamp, method, total and lines in one SQLite transaction. Each line stores product ID, name, unit cents and quantity. Prevent double submission. Clear the order only after commit. On failure retain it and offer retry.
+- Derive daily figures from committed sales. Filter from local midnight inclusive to the next local midnight exclusive. Aggregate by product ID using the recorded line prices. Cash plus ATM must equal daily revenue.
 
-- `npx @expo/agent-cli status` — the SDK version, the native directories, whether Expo Go can run the app, and suggested next steps
-- `npx @expo/agent-cli install <pkg>` — install a package at the version this SDK wants, and report what it changes natively. `install --fix` repairs incompatible versions.
-- `npx @expo/agent-cli dev --ios` (or `--android` or `--web`) — get the app onto a device: it prints the plan, then runs it, and builds only when the project needs a build. Add `--plan` to print the steps without running them.
-- If Metro is running when you add a platform-specific file (such as `*.web.ts`) or add, edit, or remove Metro config, run `npx @expo/agent-cli dev:stop` and repeat the original dev or start command before checking the app.
-- `npx @expo/agent-cli smoke --ios` (or `--android`) — the gate before you are done: the dev server bundles, the app is up, and nothing threw. It also saves a screenshot of the app and prints its path; open it to check what the screen shows.
+## Model and reasoning effort
 
-For everything else, run `npx @expo/agent-cli help workflow`: the other commands in order, the exit codes, and the `--json` contract. `npx @expo/agent-cli help <command>` gives the options and examples of one command.
+Use GPT-6.2 Sol as the default coding model, when available. Use Agent mode for implementation requests. Recommended reasoning effort by phase:
 
-## Expo docs
+| Phase | Effort |
+| --- | --- |
+| 1 — Responsive interface | Medium |
+| 2 — Order management and calculations | Medium |
+| 3 — Editable products and SQLite | High |
+| 4 — Cash and ATM checkout | High |
+| 5 — Sales statistics | Medium |
+| 6 — Offline testing and reliability | High |
 
-- `npx @expo/agent-cli docs:search <query>` detects the project’s SDK, downloads missing docs, and returns ranked matches with local file paths and line numbers.
-- `npx @expo/agent-cli docs:sync` downloads or refreshes the docs without a search.
+Reserve High effort for database integrity, monetary calculations, atomic transactions and difficult debugging. If GPT-6.3 Astra is available, consider it for complex debugging or final code reviews. Extra High is not needed by default.
 
-Both commands print the docs root and the selected SDK’s API reference directory. Skip other SDKs under `versions/`. Prefer local files over web requests. For `https://docs.expo.dev/<path>.md`, open `<path>.md` under the docs root.
+These are recommendations for the user's model selector, not a requirement to change models automatically. If the recommended model or effort is unavailable, continue with the selected configuration and mention the limitation if relevant. Do not block implementation solely because of model availability.
 
-## Devices
-
-Each worktree gets its own device: `dev` and `smoke` create or reuse a simulator or emulator bound to this worktree, and `navigate` and the `runtime:*` commands use that device. Agents in parallel worktrees do not share one.
-Run `npx @expo/agent-cli dev --ios` (or `--android`) before `navigate`, `runtime:reload` or `runtime:stop`, or they refuse with `NO_BOUND_DEVICE` and name the command. Never boot, shut down or delete a simulator named `agent-cli …` yourself, and never kill an emulator instance started with `-read-only`; it may be bound to another worktree.
-
-## Expo skills
-
-For work on Expo apps or Expo Services, start with the `expo-overview` skill. If unavailable, ask the user whether to run `npx @expo/agent-cli agents:setup` to install Expo skills for their user account. Then read any relevant package skills listed below.
-
-<!-- BEGIN EXPO PACKAGE SKILLS -->
-
-## Package skills
-
-No package skills are available.
-
-Run `npx @expo/agent-cli skills:sync` after changing dependencies to refresh this index. Run `npx @expo/agent-cli skills:list` to see available package skills.
-
-<!-- END EXPO PACKAGE SKILLS -->
-
-Commands end with a `Suggested next:` section — suggested follow-up commands, not required steps. Run one only when it serves your current goal.
-
-## Feedback
-
-If an Expo tool, skill, or doc leaves you guessing, forces a workaround, or gives incorrect guidance, offer to send feedback with `npx @expo/agent-cli feedback`.
-
-Never include secrets or personal data. Show the user the message and get their consent before sending. If they decline, do not ask again this session.
-
-<!-- END EXPO AGENT CLI MANAGED BLOCK -->
+A short request such as `Implement phase 1` is sufficient. The user may start a fresh agent session for each phase; use the project Markdown files to recover context rather than relying on previous conversations.
