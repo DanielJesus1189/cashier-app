@@ -8,10 +8,13 @@ type Props = {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onOpenCatalog?: () => void;
-  catalogDisabled: boolean;
+  onOpenStatistics: () => void;
+  navigationDisabled: boolean;
 };
 
-export default function MenuTab({ categories, selectedId, onSelect, onOpenCatalog, catalogDisabled }: Props) {
+export default function MenuTab({
+  categories, selectedId, onSelect, onOpenCatalog, onOpenStatistics, navigationDisabled,
+}: Props) {
   const strip = useRef<ComponentRef<typeof ScrollView>>(null);
   const tabs = [{ id: null, name: 'All items' }, ...categories];
 
@@ -44,17 +47,28 @@ export default function MenuTab({ categories, selectedId, onSelect, onOpenCatalo
           );
         })}
       </ScrollView>
-      {onOpenCatalog && (
+      <View style={styles.navigation}>
+        {onOpenCatalog && (
+          <Pressable
+            accessibilityRole="button"
+            disabled={navigationDisabled}
+            accessibilityState={{ disabled: navigationDisabled }}
+            onPress={onOpenCatalog}
+            style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+          >
+            <Text style={[styles.label, navigationDisabled && styles.disabledLabel]}>Catalog</Text>
+          </Pressable>
+        )}
         <Pressable
           accessibilityRole="button"
-          disabled={catalogDisabled}
-          accessibilityState={{ disabled: catalogDisabled }}
-          onPress={onOpenCatalog}
-          style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
+          disabled={navigationDisabled}
+          accessibilityState={{ disabled: navigationDisabled }}
+          onPress={onOpenStatistics}
+          style={({ pressed }) => [styles.action, pressed && styles.pressed]}
         >
-          <Text style={[styles.label, catalogDisabled && styles.disabledLabel]}>Catalog</Text>
+          <Text style={[styles.label, navigationDisabled && styles.disabledLabel]}>Stats</Text>
         </Pressable>
-      )}
+      </View>
     </View>
   );
 }
@@ -67,7 +81,8 @@ const styles = StyleSheet.create({
     borderColor: colors.divider,
   },
   strip: { flex: 1, minWidth: 0 },
-  edit: { minHeight: 52, minWidth: 48, justifyContent: 'center', paddingHorizontal: 16 },
+  navigation: { flexDirection: 'row', flexShrink: 0 },
+  action: { minHeight: 52, minWidth: 48, justifyContent: 'center', paddingHorizontal: 12 },
   pressed: { backgroundColor: colors.pressed },
   tab: {
     minHeight: 52,

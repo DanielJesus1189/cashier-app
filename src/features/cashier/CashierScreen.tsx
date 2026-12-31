@@ -17,18 +17,19 @@ import { getOrderTotals } from '../../utils/orderTotals';
 import CatalogScreen from '../catalog/CatalogScreen';
 import { CatalogButton } from '../catalog/CatalogControls';
 import useCatalog from '../catalog/useCatalog';
+import StatisticsScreen from '../statistics/StatisticsScreen';
 import MenuTab from './MenuTab';
 import OrderPanel from './OrderPanel';
 import ProductGrid from './ProductGrid';
 import ProductQuantityDialog from './ProductQuantityDialog';
 import { initialOrder, orderReducer } from './order';
-import type { CheckoutStatus } from './Checkout';
+import { PaymentConfirmation, type CheckoutStatus } from './Checkout';
 import { colors } from './theme';
 
 export default function CashierScreen() {
   const { width, height } = useWindowDimensions();
   const [orderOpen, setOrderOpen] = useState(false);
-  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [screen, setScreen] = useState<'cashier' | 'catalog' | 'statistics'>('cashier');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const { catalog, loadFailed, retry, updateCategory, updateProduct } = useCatalog();
   const products = catalog?.products;
@@ -38,6 +39,7 @@ export default function CashierScreen() {
   [products, selectedCategoryId]);
   const [{ lines, quantityProduct }, dispatchOrder] = useReducer(orderReducer, initialOrder);
   const [checkoutStatus, setCheckoutStatus] = useState<CheckoutStatus>('idle');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
   const checkoutLock = useRef(false);
   const isAndroid = Platform.OS === 'android';
   // Edge-to-edge Android windows can place navigation controls along either side in landscape.
@@ -78,13 +80,14 @@ export default function CashierScreen() {
     if (lines.length === 0) checkoutLock.current = false;
   }, [lines.length]);
 
-  async function checkout(method: PaymentMethod) {
-    if (checkoutLock.current || lines.length === 0) return;
+  async function confirmPayment() {
+    if (checkoutLock.current || paymentMethod === null || lines.length === 0) return;
     checkoutLock.current = true;
+    setPaymentMethod(null);
     setCheckoutStatus('saving');
 
     try {
-      await recordSale(method, Date.now(), lines);
+      await recordSale(paymentMethod, Date.now(), lines);
       dispatchOrder({ type: 'clear' });
       setCheckoutStatus('idle');
     } catch {
@@ -94,7 +97,7 @@ export default function CashierScreen() {
   }
 
   useEffect(() => {
-    if (!isAndroid || wide || !orderOpen || catalogOpen) return;
+    if (!isAndroid || wide || !orderOpen || screen !== 'cashier') return;
 
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (!checkoutLock.current) setOrderOpen(false);
@@ -102,9 +105,17 @@ export default function CashierScreen() {
     });
 
     return () => subscription.remove();
-  }, [isAndroid, wide, orderOpen, catalogOpen]);
+  }, [isAndroid, wide, orderOpen, screen]);
 
-  if (catalogOpen && catalog) {
+  if (screen === 'statistics') {
+    return (
+      <View style={[styles.screen, androidInsets]}>
+        <StatisticsScreen onClose={() => setScreen('cashier')} />
+      </View>
+    );
+  }
+
+  if (screen === 'catalog' && catalog) {
     return (
       <View style={[styles.screen, androidInsets]}>
         <CatalogScreen
@@ -112,7 +123,7 @@ export default function CashierScreen() {
           products={catalog.products}
           onSaveCategory={updateCategory}
           onSaveProduct={updateProduct}
-          onClose={() => setCatalogOpen(false)}
+          onClose={() => setScreen('cashier')}
         />
       </View>
     );
@@ -133,9 +144,14 @@ export default function CashierScreen() {
             onOpenCatalog={catalog ? () => {
               if (checkoutLock.current) return;
               dispatchOrder({ type: 'endTap' });
-              setCatalogOpen(true);
+              setScreen('catalog');
             } : undefined}
-            catalogDisabled={checkoutStatus === 'saving'}
+            onOpenStatistics={() => {
+              if (checkoutLock.current) return;
+              dispatchOrder({ type: 'endTap' });
+              setScreen('statistics');
+            }}
+            navigationDisabled={checkoutStatus === 'saving'}
           />
           {visibleProducts && visibleProducts.length > 0 ? (
             <ProductGrid
@@ -178,7 +194,11 @@ export default function CashierScreen() {
               if (!checkoutLock.current) setOrderOpen(false);
             }}
             checkoutStatus={checkoutStatus}
-            onRecord={(method) => { void checkout(method); }}
+            onRecord={(method) => {
+              if (!checkoutLock.current && lines.length > 0) {
+                setPaymentMethod((selected) => selected ?? method);
+              }
+            }}
           />
         </View>
       )}
@@ -208,6 +228,14 @@ export default function CashierScreen() {
             setCheckoutStatus('idle');
             dispatchOrder({ type: 'addQuantity', quantity });
           }}
+        />
+      )}
+      {paymentMethod !== null && (
+        <PaymentConfirmation
+          method={paymentMethod}
+          total={total}
+          onCancel={() => setPaymentMethod(null)}
+          onConfirm={() => { void confirmPayment(); }}
         />
       )}
     </View>

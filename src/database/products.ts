@@ -1,5 +1,5 @@
 import type { Product } from '../types/product';
-import { getDatabase, writeToDatabase } from './index';
+import { getDatabase, runDatabaseOperation } from './index';
 
 export async function listProducts() {
   const db = await getDatabase();
@@ -15,7 +15,7 @@ export async function saveProduct(product: Omit<Product, 'id'>, id?: string): Pr
   if (!name) throw new Error('Enter a product name.');
   if (!Number.isSafeInteger(unitCents) || unitCents < 0) throw new Error('Enter a valid price.');
 
-  return writeToDatabase(async (db) => {
+  return runDatabaseOperation(async (db) => {
     if (id === undefined) {
       const result = await db.runAsync(
         'INSERT INTO products (name, unit_cents, category_id) VALUES (?, ?, ?)',

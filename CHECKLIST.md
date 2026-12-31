@@ -23,16 +23,16 @@ Start with the first unchecked item. Work within one authorized phase at a time.
 
 ## Phase 4 — Cash and ATM
 
-- [x] Record one method per sale. Save the sale and its lines atomically. Clear only after success and prevent duplicate taps.
+- [x] Confirm the selected method and total before recording a sale. Save the sale and its lines atomically. Clear only after success and prevent duplicate taps.
 - [x] Verify that rapid double taps create one sale. Simulate a failed write in a test database. Confirm no partial sale, an intact order and exactly one sale after a successful retry.
 - [x] Record one Cash and one ATM sale. Restart and confirm both persisted with their original prices, quantities and methods.
 
 ## Phase 5 — Daily statistics
 
-- [ ] Show today's total, Cash and ATM subtotals, and plain rows for product, quantity sold and revenue. Show zeroes for an empty day.
-- [ ] On a fresh test day record two drinks at €2.50 plus one snack at €3.20 as Cash. Change the drink price to €3.00 and sell one via ATM.
-- [ ] Confirm three drinks worth €8.00, one snack worth €3.20, Cash €8.20, ATM €3.00 and total €11.20. Confirm the same figures after reopening.
-- [ ] Verify that a sale at 23:59 and another at 00:00 local time count toward different days. Exclude unfinished orders and failed writes.
+- [x] Show today's total, Cash and ATM subtotals, and plain rows for product, quantity sold and revenue. Show zeroes for an empty day.
+- [x] On a fresh test day record two drinks at €2.50 plus one snack at €3.20 as Cash. Change the drink price to €3.00 and sell one via ATM.
+- [x] Confirm three drinks worth €8.00, one snack worth €3.20, Cash €8.20, ATM €3.00 and total €11.20. Confirm the same figures after reopening.
+- [x] Verify that a sale at 23:59 and another at 00:00 local time count toward different days. Exclude unfinished orders and failed writes.
 
 ## Phase 6 — Offline Android check
 
@@ -64,3 +64,5 @@ Append a row after each work session. Use one row per check if needed. Record th
 | 2026-12-31 | 3 | Added an empty SQLite catalog and separate category and product editors. The cashier keeps one All items tab with category-colored tiles. | TypeScript and Chrome passed with a disposable SQLite database using the real WebAssembly driver. Verified a full browser restart, category rename and product move, both decimal separators, invalid input and foreign keys, and an existing €2.50 order line remaining unchanged after a price edit to €3.00. A new line used €3.00. Android runtime checks were outside this browser run. | Phase 4 starts with recording Cash and ATM sales. |
 | 2026-12-31 | 3 | Added a tab for every saved category alongside All items. | TypeScript and Chrome passed with a disposable SQLite catalog. Verified filtering, empty tabs, category renaming, product moves, scrolling on narrow screens, and preservation of the order and selected category across rotation and order navigation. | Phase 4 starts with recording Cash and ATM sales. |
 | 2026-12-31 | 4 | Added Cash and ATM recording with an atomic SQLite write and locked order controls during saving. | TypeScript and Chrome passed with a disposable SQLite database. Verified the catalog survived the schema upgrade, duplicate taps saved once, a forced second-line failure rolled back both tables and kept the order, and retry saved one €8.20 Cash sale. A €3.00 ATM sale and the original Cash quantities and prices survived a full browser restart. Android runtime checks were outside this browser run. | Phase 5 starts with daily statistics. |
+| 2026-12-31 | 5 | Added daily statistics, with payment totals and product quantities and revenue from committed sales and recorded line prices. | TypeScript and Chrome passed with real SQLite. The test day reconciled to €11.20 total, €8.20 Cash, and €3.00 ATM after reopening, with three drinks worth €8.00 and one snack worth €3.20. Verified live local-midnight rollover, the exact 00:00 boundary, empty days, unfinished and failed order exclusion, and preserving the open order. Lisbon daylight-saving day lengths and checkout and catalog regressions also passed. | Phase 6 starts with standalone Android offline checks. |
+| 2026-12-31 | 4 | Added confirmation with the selected payment method and total before saving. | TypeScript and Chrome passed with disposable SQLite data. Verified no records before confirmation or after canceling, one sale after duplicate confirmations, rollback and retry, and daily totals after confirmed payments. | Phase 6 starts with standalone Android offline checks. |

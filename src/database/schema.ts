@@ -37,6 +37,7 @@ export async function initializeSchema(db: SQLiteDatabase) {
         ),
         PRIMARY KEY (sale_id, product_id)
       );
+      CREATE INDEX IF NOT EXISTS sales_by_timestamp ON sales(timestamp_ms);
     `);
   });
 }

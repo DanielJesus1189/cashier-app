@@ -42,7 +42,7 @@ For every phase, run the matching checklist checks and any relevant existing tes
 **Requires** the local database and order calculator.
 
 1. Add sales and sale lines without resetting the catalog. Store the fields specified in AGENTS.md.
-2. Enable Cash and ATM for nonempty orders. The cashier taps the method once payment has been received externally. Lock both controls immediately while saving.
+2. Enable Cash and ATM for nonempty orders. After payment is received externally, the cashier selects the method and confirms the amount before saving. Lock both controls immediately on confirmation.
 3. Commit sale and lines together. Clear the order only on success. On failure roll back, retain the order, show the error and allow retry.
 
 **Stop after** checking duplicate taps, rollback, retry and persistence using disposable data. Inspect stored records directly if needed.

@@ -1,8 +1,9 @@
-export function formatEuros(cents: number) {
-  const absoluteCents = Math.abs(cents);
-  const remainder = absoluteCents % 100;
-  const wholeEuros = (absoluteCents - remainder) / 100;
-  const sign = cents < 0 ? '-' : '';
+export function formatEuros(cents: number | bigint) {
+  const amount = BigInt(cents);
+  const absoluteCents = amount < 0n ? -amount : amount;
+  const remainder = absoluteCents % 100n;
+  const wholeEuros = absoluteCents / 100n;
+  const sign = amount < 0n ? '-' : '';
 
   return `${sign}€${wholeEuros}.${String(remainder).padStart(2, '0')}`;
 }

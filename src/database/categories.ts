@@ -1,5 +1,5 @@
 import type { Category } from '../types/category';
-import { getDatabase, writeToDatabase } from './index';
+import { getDatabase, runDatabaseOperation } from './index';
 
 export async function listCategories() {
   const db = await getDatabase();
@@ -10,7 +10,7 @@ export async function saveCategory(name: string, id?: string): Promise<Category>
   const cleanName = name.trim();
   if (!cleanName) throw new Error('Enter a category name.');
 
-  return writeToDatabase(async (db) => {
+  return runDatabaseOperation(async (db) => {
     if (id === undefined) {
       const result = await db.runAsync('INSERT INTO categories (name) VALUES (?)', cleanName);
       return { id: String(result.lastInsertRowId), name: cleanName };
