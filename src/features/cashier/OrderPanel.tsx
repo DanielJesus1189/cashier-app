@@ -1,31 +1,64 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { OrderLine, QuantityUpdate } from '../../types/order';
+import Checkout from './Checkout';
+import OrderItem from './OrderItem';
+import { colors } from './theme';
 
 type Props = {
+  lines: OrderLine[];
   total: string;
+  itemCountLabel: string;
+  onQuantityChange: (productId: string, update: QuantityUpdate) => void;
+  onClear: () => void;
   onClose?: () => void;
 };
 
-export default function OrderPanel({ total, onClose }: Props) {
+export default function OrderPanel({ lines, total, itemCountLabel, onQuantityChange, onClear, onClose }: Props) {
+  const empty = lines.length === 0;
+
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
         <Text accessibilityRole="header" style={styles.heading}>Order</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Clear order"
+          accessibilityState={{ disabled: empty }}
+          disabled={empty}
+          onPress={onClear}
+          style={({ pressed }) => [styles.clear, pressed && styles.clearPressed, empty && styles.clearDisabled]}
+        >
+          <Text style={[styles.clearLabel, empty && styles.disabledLabel]}>C</Text>
+        </Pressable>
         {onClose && (
           <Pressable
             accessibilityRole="button"
             onPress={onClose}
-            style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
           >
-            <Text style={styles.closeLabel}>Back to menu</Text>
+            <Text style={styles.headerButtonLabel}>Back to menu</Text>
           </Pressable>
         )}
       </View>
-      <ScrollView contentContainerStyle={styles.items}>
-        <Text style={styles.empty}>No items</Text>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.items}>
+        {empty && <Text style={styles.empty}>No items</Text>}
+        {lines.map((line) => (
+          <OrderItem
+            key={line.productId}
+            line={line}
+            onQuantityChange={(update) => onQuantityChange(line.productId, update)}
+          />
+        ))}
       </ScrollView>
-      <View style={styles.summary}>
-        <Text style={styles.totalLabel}>Total</Text>
-        <Text style={styles.total}>{total}</Text>
+      <View style={styles.footer}>
+        <View style={styles.summary}>
+          <View style={styles.summaryLabel}>
+            <Text style={styles.totalLabel}>Total</Text>
+            <Text style={styles.itemCount}>{itemCountLabel}</Text>
+          </View>
+          <Text style={styles.total}>{total}</Text>
+        </View>
+        <Checkout />
       </View>
     </View>
   );
@@ -36,30 +69,46 @@ const styles = StyleSheet.create({
   header: {
     minHeight: 53,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
+    columnGap: 4,
     paddingHorizontal: 16,
+    paddingVertical: 4,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: '#bac3cb',
+    borderColor: colors.divider,
   },
-  heading: { color: '#18222c', fontSize: 18, fontWeight: '600', flexShrink: 1 },
-  close: { minHeight: 48, minWidth: 48, justifyContent: 'center', paddingHorizontal: 8, flexShrink: 1 },
-  pressed: { backgroundColor: '#eaf2ff' },
-  closeLabel: { color: '#2059a5', fontSize: 16, fontWeight: '600', textAlign: 'right' },
+  heading: { color: colors.text, fontSize: 22, fontWeight: '700', flexGrow: 1, flexShrink: 1 },
+  headerButton: { minHeight: 48, minWidth: 48, justifyContent: 'center', paddingHorizontal: 8, flexShrink: 1 },
+  pressed: { backgroundColor: colors.pressed },
+  headerButtonLabel: { color: colors.accent, fontSize: 18, fontWeight: '700', textAlign: 'right' },
+  clear: {
+    minWidth: 56,
+    minHeight: 56,
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: '#761b24',
+    backgroundColor: '#761b24',
+  },
+  clearPressed: { backgroundColor: '#58131b' },
+  clearDisabled: { backgroundColor: colors.disabledSurface, borderColor: colors.controlBorder },
+  clearLabel: { color: colors.surface, fontSize: 28, fontWeight: '700' },
+  disabledLabel: { color: colors.disabledText },
   items: { padding: 16 },
-  empty: { color: '#47535f', fontSize: 16 },
+  empty: { color: colors.text, fontSize: 18, fontWeight: '600' },
+  footer: { paddingHorizontal: 16, paddingBottom: 8, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.divider },
   summary: {
     minHeight: 72,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    paddingHorizontal: 16,
     paddingVertical: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: '#bac3cb',
   },
-  totalLabel: { color: '#18222c', fontSize: 16, fontWeight: '600', flexShrink: 1 },
-  total: { color: '#18222c', fontSize: 28, fontWeight: '700', textAlign: 'right' },
+  summaryLabel: { flexShrink: 1 },
+  totalLabel: { color: colors.text, fontSize: 18, fontWeight: '700' },
+  itemCount: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  total: { color: colors.text, fontSize: 32, fontWeight: '700', textAlign: 'right', flexShrink: 1 },
 });

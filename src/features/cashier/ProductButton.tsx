@@ -1,25 +1,49 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { formatEuros } from '../../utils/currency';
+import { colors } from './theme';
 
 type Props = {
   name: string;
   unitCents: number;
+  categoryId: string;
+  onPress: () => void;
+  onOpenQuantity: () => void;
 };
 
-export default function ProductButton({ name, unitCents }: Props) {
+const categoryColors = new Map([
+  ['food', { fill: '#ffc86a', border: '#7d4a09', pressed: '#f4af40' }],
+  ['beverages', { fill: '#67dfce', border: '#205f59', pressed: '#45c6b3' }],
+  ['shots', { fill: '#c9a7ff', border: '#604184', pressed: '#b38af0' }],
+]);
+
+export default function ProductButton({ name, unitCents, categoryId, onPress, onOpenQuantity }: Props) {
+  const [tileSize, setTileSize] = useState(0);
   const price = formatEuros(unitCents);
+  const category = categoryColors.get(categoryId);
+  const nameSize = tileSize === 0 ? 16 : Math.max(14, Math.min(34, Math.round(tileSize * 0.13)));
+  const priceSize = Math.max(12, Math.round(nameSize * 0.8));
 
   return (
     <Pressable
-      disabled
-      accessible
       accessibilityRole="button"
-      accessibilityState={{ disabled: true }}
       accessibilityLabel={`${name}, ${price}`}
-      style={styles.button}
+      accessibilityActions={[{ name: 'chooseQuantity', label: 'Choose quantity' }]}
+      onAccessibilityAction={({ nativeEvent }) => {
+        if (nativeEvent.actionName === 'chooseQuantity') onOpenQuantity();
+      }}
+      onPress={onPress}
+      onLayout={({ nativeEvent: { layout } }) => {
+        setTileSize(Math.round(Math.min(layout.width, layout.height)));
+      }}
+      style={({ pressed }) => [
+        styles.button,
+        pressed && styles.pressed,
+        category && { backgroundColor: pressed ? category.pressed : category.fill, borderColor: category.border },
+      ]}
     >
-      <Text style={styles.name}>{name}</Text>
-      <Text style={styles.price}>{price}</Text>
+      <Text style={[styles.name, category && styles.categoryName, { fontSize: nameSize }]}>{name}</Text>
+      <Text style={[styles.price, category && styles.categoryPrice, { fontSize: priceSize }]}>{price}</Text>
     </Pressable>
   );
 }
@@ -28,14 +52,17 @@ const styles = StyleSheet.create({
   button: {
     flex: 1,
     minHeight: 112,
-    justifyContent: 'space-between',
-    gap: 8,
-    padding: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: '#bac3cb',
+    justifyContent: 'center',
+    gap: 6,
+    padding: 8,
+    borderWidth: 1,
+    borderColor: colors.productBorder,
     borderRadius: 4,
-    backgroundColor: '#f7f8fa',
+    backgroundColor: colors.product,
   },
-  name: { color: '#283541', fontSize: 16, fontWeight: '600' },
-  price: { color: '#47535f', fontSize: 16, textAlign: 'right' },
+  pressed: { backgroundColor: colors.pressed, borderColor: colors.accent },
+  name: { color: colors.text, fontWeight: '600', textAlign: 'center' },
+  price: { color: colors.muted, textAlign: 'center' },
+  categoryName: { color: '#181818' },
+  categoryPrice: { color: '#343434' },
 });

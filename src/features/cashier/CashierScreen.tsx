@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useReducer, useState } from 'react';
 import {
   BackHandler,
   Platform,
@@ -9,39 +9,31 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import type { Product } from '../../types/product';
 import { formatEuros } from '../../utils/currency';
-import CategoryTabs from './CategoryTabs';
+import MenuTab from './MenuTab';
 import OrderPanel from './OrderPanel';
 import ProductGrid from './ProductGrid';
+import ProductQuantityDialog from './ProductQuantityDialog';
+import { getOrderTotals, initialOrder, orderReducer } from './order';
+import { colors } from './theme';
 
-const categories = [
-  { id: 'food', name: 'Food' },
-  { id: 'beverages', name: 'Beverages' },
-  { id: 'shots', name: 'Shots' },
-];
-
-const products = [
+const products: Product[] = [
   { id: 'snack', categoryId: 'food', name: 'Mixed nuts', unitCents: 320 },
-  { id: 'ham-toastie', categoryId: 'food', name: 'Ham and cheese toastie', unitCents: 450 },
-  { id: 'crisps', categoryId: 'food', name: 'Sea salt crisps', unitCents: 180 },
-  { id: 'olives', categoryId: 'food', name: 'Marinated olives', unitCents: 280 },
-  { id: 'pastry', categoryId: 'food', name: 'Custard tart', unitCents: 160 },
-  { id: 'almonds', categoryId: 'food', name: 'Roasted almonds', unitCents: 350 },
   { id: 'veg-sandwich', categoryId: 'food', name: 'Roasted vegetable and hummus sandwich', unitCents: 520 },
-  { id: 'bread', categoryId: 'food', name: 'Garlic bread', unitCents: 300 },
-  { id: 'cake', categoryId: 'food', name: 'Chocolate cake', unitCents: 380 },
+  { id: 'ham-toastie', categoryId: 'food', name: 'Ham and cheese toastie', unitCents: 450 },
   { id: 'lemonade', categoryId: 'beverages', name: 'Lemonade', unitCents: 250 },
   { id: 'water', categoryId: 'beverages', name: 'Sparkling water', unitCents: 180 },
   { id: 'espresso', categoryId: 'beverages', name: 'Espresso', unitCents: 120 },
-  { id: 'orange-juice', categoryId: 'beverages', name: 'Orange juice', unitCents: 300 },
   { id: 'ginger-shot', categoryId: 'shots', name: 'Ginger shot', unitCents: 200 },
   { id: 'lemon-shot', categoryId: 'shots', name: 'Lemon shot', unitCents: 220 },
+  { id: 'turmeric-shot', categoryId: 'shots', name: 'Turmeric shot', unitCents: 240 },
 ];
 
 export default function CashierScreen() {
   const { width, height } = useWindowDimensions();
-  const [categoryId, setCategoryId] = useState(categories[0].id);
   const [orderOpen, setOrderOpen] = useState(false);
+  const [{ lines, quantityProduct }, dispatchOrder] = useReducer(orderReducer, initialOrder);
   const isAndroid = Platform.OS === 'android';
   // Edge-to-edge Android windows can place navigation controls along either side in landscape.
   const sideClearance = isAndroid && width > height ? 48 : 0;
@@ -50,8 +42,24 @@ export default function CashierScreen() {
   const showMenu = wide || !orderOpen;
   const showOrder = wide || orderOpen;
   const menuWidth = wide ? usableWidth - 320 : usableWidth;
-  const columns = menuWidth >= 600 ? 3 : menuWidth >= 300 ? 2 : 1;
-  const total = formatEuros(0);
+  const columns = menuWidth >= 360 ? 3 : menuWidth >= 300 ? 2 : 1;
+  const { itemCount, totalCents } = getOrderTotals(lines);
+  const total = formatEuros(totalCents);
+  const itemCountLabel = `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`;
+  const quantityUnitCents = lines.find((line) => line.productId === quantityProduct?.id)?.unitCents
+    ?? quantityProduct?.unitCents ?? 0;
+  const remainingUnits = Number.MAX_SAFE_INTEGER - itemCount;
+  const maxQuantity = quantityUnitCents > 0
+    ? Math.min(remainingUnits, Math.floor((Number.MAX_SAFE_INTEGER - totalCents) / quantityUnitCents))
+    : remainingUnits;
+
+  const tapProduct = useCallback((product: Product) => {
+    dispatchOrder({ type: 'tap', product, time: performance.now() });
+  }, []);
+
+  const openProductQuantity = useCallback((product: Product) => {
+    dispatchOrder({ type: 'openQuantity', product });
+  }, []);
 
   useEffect(() => {
     if (wide || !orderOpen) return;
@@ -78,42 +86,61 @@ export default function CashierScreen() {
     >
       {showMenu && (
         <View style={styles.menu}>
-          <CategoryTabs categories={categories} selectedId={categoryId} onSelect={setCategoryId} />
+          <MenuTab />
           <ProductGrid
-            key={categoryId}
             columns={columns}
-            products={products.filter((product) => product.categoryId === categoryId)}
+            products={products}
+            onProductPress={tapProduct}
+            onOpenQuantity={openProductQuantity}
           />
         </View>
       )}
       {showOrder && (
         <View style={wide ? styles.orderWide : styles.orderFull}>
-          <OrderPanel total={total} onClose={wide ? undefined : () => setOrderOpen(false)} />
+          <OrderPanel
+            lines={lines}
+            total={total}
+            itemCountLabel={itemCountLabel}
+            onQuantityChange={(productId, update) => dispatchOrder({ type: 'changeQuantity', productId, update })}
+            onClear={() => dispatchOrder({ type: 'clear' })}
+            onClose={wide ? undefined : () => setOrderOpen(false)}
+          />
         </View>
       )}
       {!showOrder && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Open order, 0 items, ${total}`}
-          onPress={() => setOrderOpen(true)}
+          accessibilityLabel={`Open order, ${itemCountLabel}, ${total}`}
+          onPress={() => {
+            dispatchOrder({ type: 'endTap' });
+            setOrderOpen(true);
+          }}
           style={({ pressed }) => [styles.orderBar, pressed && styles.orderBarPressed]}
         >
           <View style={styles.orderBarLabel}>
             <Text style={styles.openOrder}>Open order</Text>
-            <Text style={styles.itemCount}>0 items</Text>
+            <Text style={styles.itemCount}>{itemCountLabel}</Text>
           </View>
           <Text style={styles.total}>{total}</Text>
         </Pressable>
+      )}
+      {quantityProduct && (
+        <ProductQuantityDialog
+          product={quantityProduct}
+          maxQuantity={maxQuantity}
+          onCancel={() => dispatchOrder({ type: 'cancelQuantity' })}
+          onAdd={(quantity) => dispatchOrder({ type: 'addQuantity', quantity })}
+        />
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff' },
+  screen: { flex: 1, backgroundColor: colors.background },
   wide: { flexDirection: 'row' },
   menu: { flex: 1, minWidth: 0 },
-  orderWide: { width: 320, borderLeftWidth: StyleSheet.hairlineWidth, borderColor: '#bac3cb' },
+  orderWide: { width: 320, borderLeftWidth: StyleSheet.hairlineWidth, borderColor: colors.divider },
   orderFull: { flex: 1 },
   orderBar: {
     minHeight: 72,
@@ -124,11 +151,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: '#bac3cb',
+    borderColor: colors.divider,
   },
-  orderBarPressed: { backgroundColor: '#eaf2ff' },
+  orderBarPressed: { backgroundColor: colors.pressed },
   orderBarLabel: { flexShrink: 1 },
-  openOrder: { color: '#2059a5', fontSize: 16, fontWeight: '600' },
-  itemCount: { color: '#47535f', fontSize: 14 },
-  total: { color: '#18222c', fontSize: 28, fontWeight: '700', textAlign: 'right' },
+  openOrder: { color: colors.accent, fontSize: 18, fontWeight: '700' },
+  itemCount: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  total: { color: colors.text, fontSize: 32, fontWeight: '700', textAlign: 'right', flexShrink: 1 },
 });
