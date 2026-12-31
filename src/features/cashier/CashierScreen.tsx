@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
   BackHandler,
   Platform,
@@ -10,7 +10,10 @@ import {
   View,
 } from 'react-native';
 import type { Product } from '../../types/product';
+import type { PaymentMethod } from '../../types/sale';
+import { recordSale } from '../../database/sales';
 import { formatEuros } from '../../utils/currency';
+import { getOrderTotals } from '../../utils/orderTotals';
 import CatalogScreen from '../catalog/CatalogScreen';
 import { CatalogButton } from '../catalog/CatalogControls';
 import useCatalog from '../catalog/useCatalog';
@@ -18,7 +21,8 @@ import MenuTab from './MenuTab';
 import OrderPanel from './OrderPanel';
 import ProductGrid from './ProductGrid';
 import ProductQuantityDialog from './ProductQuantityDialog';
-import { getOrderTotals, initialOrder, orderReducer } from './order';
+import { initialOrder, orderReducer } from './order';
+import type { CheckoutStatus } from './Checkout';
 import { colors } from './theme';
 
 export default function CashierScreen() {
@@ -33,6 +37,8 @@ export default function CashierScreen() {
     : products?.filter((product) => product.categoryId === selectedCategoryId),
   [products, selectedCategoryId]);
   const [{ lines, quantityProduct }, dispatchOrder] = useReducer(orderReducer, initialOrder);
+  const [checkoutStatus, setCheckoutStatus] = useState<CheckoutStatus>('idle');
+  const checkoutLock = useRef(false);
   const isAndroid = Platform.OS === 'android';
   // Edge-to-edge Android windows can place navigation controls along either side in landscape.
   const sideClearance = isAndroid && width > height ? 48 : 0;
@@ -58,18 +64,40 @@ export default function CashierScreen() {
   };
 
   const tapProduct = useCallback((product: Product) => {
+    if (checkoutLock.current) return;
+    setCheckoutStatus('idle');
     dispatchOrder({ type: 'tap', product, time: performance.now() });
   }, []);
 
   const openProductQuantity = useCallback((product: Product) => {
+    if (checkoutLock.current) return;
     dispatchOrder({ type: 'openQuantity', product });
   }, []);
+
+  useEffect(() => {
+    if (lines.length === 0) checkoutLock.current = false;
+  }, [lines.length]);
+
+  async function checkout(method: PaymentMethod) {
+    if (checkoutLock.current || lines.length === 0) return;
+    checkoutLock.current = true;
+    setCheckoutStatus('saving');
+
+    try {
+      await recordSale(method, Date.now(), lines);
+      dispatchOrder({ type: 'clear' });
+      setCheckoutStatus('idle');
+    } catch {
+      setCheckoutStatus('failed');
+      checkoutLock.current = false;
+    }
+  }
 
   useEffect(() => {
     if (!isAndroid || wide || !orderOpen || catalogOpen) return;
 
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      setOrderOpen(false);
+      if (!checkoutLock.current) setOrderOpen(false);
       return true;
     });
 
@@ -103,15 +131,18 @@ export default function CashierScreen() {
               setSelectedCategoryId(id);
             }}
             onOpenCatalog={catalog ? () => {
+              if (checkoutLock.current) return;
               dispatchOrder({ type: 'endTap' });
               setCatalogOpen(true);
             } : undefined}
+            catalogDisabled={checkoutStatus === 'saving'}
           />
           {visibleProducts && visibleProducts.length > 0 ? (
             <ProductGrid
               key={selectedCategoryId ?? 'all'}
               columns={columns}
               products={visibleProducts}
+              disabled={checkoutStatus === 'saving'}
               onProductPress={tapProduct}
               onOpenQuantity={openProductQuantity}
             />
@@ -133,9 +164,21 @@ export default function CashierScreen() {
             lines={lines}
             total={total}
             itemCountLabel={itemCountLabel}
-            onQuantityChange={(productId, update) => dispatchOrder({ type: 'changeQuantity', productId, update })}
-            onClear={() => dispatchOrder({ type: 'clear' })}
-            onClose={wide ? undefined : () => setOrderOpen(false)}
+            onQuantityChange={(productId, update) => {
+              if (checkoutLock.current) return;
+              setCheckoutStatus('idle');
+              dispatchOrder({ type: 'changeQuantity', productId, update });
+            }}
+            onClear={() => {
+              if (checkoutLock.current) return;
+              setCheckoutStatus('idle');
+              dispatchOrder({ type: 'clear' });
+            }}
+            onClose={wide ? undefined : () => {
+              if (!checkoutLock.current) setOrderOpen(false);
+            }}
+            checkoutStatus={checkoutStatus}
+            onRecord={(method) => { void checkout(method); }}
           />
         </View>
       )}
@@ -161,7 +204,10 @@ export default function CashierScreen() {
           product={quantityProduct}
           maxQuantity={maxQuantity}
           onCancel={() => dispatchOrder({ type: 'cancelQuantity' })}
-          onAdd={(quantity) => dispatchOrder({ type: 'addQuantity', quantity })}
+          onAdd={(quantity) => {
+            setCheckoutStatus('idle');
+            dispatchOrder({ type: 'addQuantity', quantity });
+          }}
         />
       )}
     </View>

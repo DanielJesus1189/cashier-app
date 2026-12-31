@@ -17,6 +17,26 @@ export async function initializeSchema(db: SQLiteDatabase) {
         )
       );
       CREATE INDEX IF NOT EXISTS products_by_category ON products(category_id);
+      CREATE TABLE IF NOT EXISTS sales (
+        id INTEGER PRIMARY KEY,
+        timestamp_ms INTEGER NOT NULL CHECK (typeof(timestamp_ms) = 'integer' AND timestamp_ms >= 0),
+        method TEXT NOT NULL CHECK (method IN ('Cash', 'ATM')),
+        total_cents INTEGER NOT NULL CHECK (
+          typeof(total_cents) = 'integer' AND total_cents BETWEEN 0 AND 9007199254740991
+        )
+      );
+      CREATE TABLE IF NOT EXISTS sale_lines (
+        sale_id INTEGER NOT NULL REFERENCES sales(id),
+        product_id TEXT NOT NULL,
+        name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+        unit_cents INTEGER NOT NULL CHECK (
+          typeof(unit_cents) = 'integer' AND unit_cents BETWEEN 0 AND 9007199254740991
+        ),
+        quantity INTEGER NOT NULL CHECK (
+          typeof(quantity) = 'integer' AND quantity BETWEEN 1 AND 9007199254740991
+        ),
+        PRIMARY KEY (sale_id, product_id)
+      );
     `);
   });
 }

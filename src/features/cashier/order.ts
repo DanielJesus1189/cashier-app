@@ -1,5 +1,6 @@
 import type { OrderLine, QuantityUpdate } from '../../types/order';
 import type { Product } from '../../types/product';
+import { getOrderTotals } from '../../utils/orderTotals';
 
 const doubleTapWindow = 300;
 
@@ -70,18 +71,6 @@ function addProduct(lines: OrderLine[], product: Product, quantity: number) {
 export function parseQuantity(text: string) {
   const value = Number(text);
   return /^\d+$/.test(text.trim()) && Number.isSafeInteger(value) && value > 0 ? value : null;
-}
-
-export function getOrderTotals(lines: OrderLine[]) {
-  let itemCount = 0;
-  let totalCents = 0;
-
-  for (const line of lines) {
-    itemCount += line.quantity;
-    totalCents += line.unitCents * line.quantity;
-  }
-
-  return { itemCount, totalCents };
 }
 
 export function updateOrderQuantity(lines: OrderLine[], line: OrderLine, quantity: number) {

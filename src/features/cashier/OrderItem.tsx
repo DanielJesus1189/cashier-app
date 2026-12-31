@@ -7,10 +7,12 @@ import { colors } from './theme';
 
 type Props = {
   line: OrderLine;
+  disabled: boolean;
+  onDraftChange: (editing: boolean) => void;
   onQuantityChange: (update: QuantityUpdate) => void;
 };
 
-export default function OrderItem({ line, onQuantityChange }: Props) {
+export default function OrderItem({ line, disabled, onDraftChange, onQuantityChange }: Props) {
   const [draft, setDraft] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
   const pendingDraft = useRef<string | null>(null);
@@ -21,6 +23,7 @@ export default function OrderItem({ line, onQuantityChange }: Props) {
 
     pendingDraft.current = null;
     setDraft(null);
+    onDraftChange(false);
     const value = parseQuantity(text);
 
     if (value === null) {
@@ -48,6 +51,7 @@ export default function OrderItem({ line, onQuantityChange }: Props) {
       </View>
       <View style={styles.controls}>
         <Pressable
+          disabled={disabled}
           accessibilityRole="button"
           accessibilityLabel={`Decrease quantity for ${line.name}`}
           onPress={() => adjustQuantity(-1)}
@@ -60,17 +64,20 @@ export default function OrderItem({ line, onQuantityChange }: Props) {
           inputMode="numeric"
           returnKeyType="done"
           selectTextOnFocus
+          editable={!disabled}
           value={draft ?? String(line.quantity)}
           onFocus={() => setInvalid(false)}
           onChangeText={(text) => {
             pendingDraft.current = text;
             setDraft(text);
+            onDraftChange(true);
           }}
           onBlur={commitDraft}
           onSubmitEditing={commitDraft}
           style={[styles.quantity, invalid && styles.invalidQuantity]}
         />
         <Pressable
+          disabled={disabled}
           accessibilityRole="button"
           accessibilityLabel={`Increase quantity for ${line.name}`}
           onPress={() => adjustQuantity(1)}
@@ -79,9 +86,13 @@ export default function OrderItem({ line, onQuantityChange }: Props) {
           <Text style={styles.adjustLabel}>+</Text>
         </Pressable>
         <Pressable
+          disabled={disabled}
           accessibilityRole="button"
           accessibilityLabel={`Remove ${line.name}`}
-          onPress={() => onQuantityChange(() => 0)}
+          onPress={() => {
+            onDraftChange(false);
+            onQuantityChange(() => 0);
+          }}
           style={({ pressed }) => [styles.control, styles.remove, pressed && styles.pressed]}
         >
           <Text style={styles.removeLabel}>Remove</Text>

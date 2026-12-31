@@ -8,9 +8,10 @@ type Props = {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onOpenCatalog?: () => void;
+  catalogDisabled: boolean;
 };
 
-export default function MenuTab({ categories, selectedId, onSelect, onOpenCatalog }: Props) {
+export default function MenuTab({ categories, selectedId, onSelect, onOpenCatalog, catalogDisabled }: Props) {
   const strip = useRef<ComponentRef<typeof ScrollView>>(null);
   const tabs = [{ id: null, name: 'All items' }, ...categories];
 
@@ -46,10 +47,12 @@ export default function MenuTab({ categories, selectedId, onSelect, onOpenCatalo
       {onOpenCatalog && (
         <Pressable
           accessibilityRole="button"
+          disabled={catalogDisabled}
+          accessibilityState={{ disabled: catalogDisabled }}
           onPress={onOpenCatalog}
           style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
         >
-          <Text style={styles.label}>Catalog</Text>
+          <Text style={[styles.label, catalogDisabled && styles.disabledLabel]}>Catalog</Text>
         </Pressable>
       )}
     </View>
@@ -78,4 +81,5 @@ const styles = StyleSheet.create({
   },
   selected: { borderBottomColor: colors.accent, backgroundColor: colors.selected },
   label: { color: colors.accent, fontSize: 18, fontWeight: '700' },
+  disabledLabel: { color: colors.disabledText },
 });

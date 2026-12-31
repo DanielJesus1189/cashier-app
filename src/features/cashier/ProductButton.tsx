@@ -7,6 +7,7 @@ type Props = {
   name: string;
   unitCents: number;
   categoryId: string;
+  disabled: boolean;
   onPress: () => void;
   onOpenQuantity: () => void;
 };
@@ -20,7 +21,7 @@ const categoryColors = [
   { fill: '#c9e68c', border: '#526b28', pressed: '#b4d86c' },
 ];
 
-export default function ProductButton({ name, unitCents, categoryId, onPress, onOpenQuantity }: Props) {
+export default function ProductButton({ name, unitCents, categoryId, disabled, onPress, onOpenQuantity }: Props) {
   const [tileSize, setTileSize] = useState(0);
   const price = formatEuros(unitCents);
   const category = categoryColors[(Number(categoryId) - 1) % categoryColors.length];
@@ -30,6 +31,8 @@ export default function ProductButton({ name, unitCents, categoryId, onPress, on
   return (
     <Pressable
       accessibilityRole="button"
+      disabled={disabled}
+      accessibilityState={{ disabled }}
       accessibilityLabel={`${name}, ${price}`}
       accessibilityActions={[{ name: 'chooseQuantity', label: 'Choose quantity' }]}
       onAccessibilityAction={({ nativeEvent }) => {
@@ -43,6 +46,7 @@ export default function ProductButton({ name, unitCents, categoryId, onPress, on
         styles.button,
         pressed && styles.pressed,
         category && { backgroundColor: pressed ? category.pressed : category.fill, borderColor: category.border },
+        disabled && styles.disabled,
       ]}
     >
       <Text style={[styles.name, category && styles.categoryName, { fontSize: nameSize }]}>{name}</Text>
@@ -64,6 +68,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.product,
   },
   pressed: { backgroundColor: colors.pressed, borderColor: colors.accent },
+  disabled: { opacity: 0.65 },
   name: { color: colors.text, fontWeight: '600', textAlign: 'center' },
   price: { color: colors.muted, textAlign: 'center' },
   categoryName: { color: '#181818' },

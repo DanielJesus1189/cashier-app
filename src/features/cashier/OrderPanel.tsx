@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { OrderLine, QuantityUpdate } from '../../types/order';
-import Checkout from './Checkout';
+import type { PaymentMethod } from '../../types/sale';
+import Checkout, { type CheckoutStatus } from './Checkout';
 import OrderItem from './OrderItem';
 import { colors } from './theme';
 
@@ -10,11 +12,19 @@ type Props = {
   itemCountLabel: string;
   onQuantityChange: (productId: string, update: QuantityUpdate) => void;
   onClear: () => void;
+  checkoutStatus: CheckoutStatus;
+  onRecord: (method: PaymentMethod) => void;
   onClose?: () => void;
 };
 
-export default function OrderPanel({ lines, total, itemCountLabel, onQuantityChange, onClear, onClose }: Props) {
+export default function OrderPanel({
+  lines, total, itemCountLabel, onQuantityChange, onClear, checkoutStatus, onRecord, onClose,
+}: Props) {
+  const [draftProductId, setDraftProductId] = useState<string | null>(null);
   const empty = lines.length === 0;
+  const saving = checkoutStatus === 'saving';
+  const editingQuantity = lines.some((line) => line.productId === draftProductId);
+  const clearDisabled = empty || saving;
 
   return (
     <View style={styles.panel}>
@@ -23,20 +33,25 @@ export default function OrderPanel({ lines, total, itemCountLabel, onQuantityCha
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Clear order"
-          accessibilityState={{ disabled: empty }}
-          disabled={empty}
-          onPress={onClear}
-          style={({ pressed }) => [styles.clear, pressed && styles.clearPressed, empty && styles.clearDisabled]}
+          accessibilityState={{ disabled: clearDisabled }}
+          disabled={clearDisabled}
+          onPress={() => {
+            setDraftProductId(null);
+            onClear();
+          }}
+          style={({ pressed }) => [styles.clear, pressed && styles.clearPressed, clearDisabled && styles.clearDisabled]}
         >
-          <Text style={[styles.clearLabel, empty && styles.disabledLabel]}>C</Text>
+          <Text style={[styles.clearLabel, clearDisabled && styles.disabledLabel]}>C</Text>
         </Pressable>
         {onClose && (
           <Pressable
             accessibilityRole="button"
+            disabled={saving}
+            accessibilityState={{ disabled: saving }}
             onPress={onClose}
             style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
           >
-            <Text style={styles.headerButtonLabel}>Back to menu</Text>
+            <Text style={[styles.headerButtonLabel, saving && styles.disabledLabel]}>Back to menu</Text>
           </Pressable>
         )}
       </View>
@@ -46,6 +61,10 @@ export default function OrderPanel({ lines, total, itemCountLabel, onQuantityCha
           <OrderItem
             key={line.productId}
             line={line}
+            disabled={saving}
+            onDraftChange={(editing) => {
+              setDraftProductId((current) => editing ? line.productId : current === line.productId ? null : current);
+            }}
             onQuantityChange={(update) => onQuantityChange(line.productId, update)}
           />
         ))}
@@ -58,7 +77,7 @@ export default function OrderPanel({ lines, total, itemCountLabel, onQuantityCha
           </View>
           <Text style={styles.total}>{total}</Text>
         </View>
-        <Checkout />
+        <Checkout empty={empty} editingQuantity={editingQuantity} status={checkoutStatus} onRecord={onRecord} />
       </View>
     </View>
   );

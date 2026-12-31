@@ -23,9 +23,9 @@ Start with the first unchecked item. Work within one authorized phase at a time.
 
 ## Phase 4 — Cash and ATM
 
-- [ ] Record one method per sale. Save the sale and its lines atomically. Clear only after success and prevent duplicate taps.
-- [ ] Verify that rapid double taps create one sale. Simulate a failed write in a test database. Confirm no partial sale, an intact order and exactly one sale after a successful retry.
-- [ ] Record one Cash and one ATM sale. Restart and confirm both persisted with their original prices, quantities and methods.
+- [x] Record one method per sale. Save the sale and its lines atomically. Clear only after success and prevent duplicate taps.
+- [x] Verify that rapid double taps create one sale. Simulate a failed write in a test database. Confirm no partial sale, an intact order and exactly one sale after a successful retry.
+- [x] Record one Cash and one ATM sale. Restart and confirm both persisted with their original prices, quantities and methods.
 
 ## Phase 5 — Daily statistics
 
@@ -63,3 +63,4 @@ Append a row after each work session. Use one row per check if needed. Record th
 | 2026-12-31 | 2 | Increased interface text size and weight and gave the order quantity controls a light gray fill. | TypeScript and Chrome DevTools passed. Verified text contrast, light gray controls, direct quantity entry, touch targets, and the existing tile layout and order checks. | Phase 3 starts with the SQLite catalog. |
 | 2026-12-31 | 3 | Added an empty SQLite catalog and separate category and product editors. The cashier keeps one All items tab with category-colored tiles. | TypeScript and Chrome passed with a disposable SQLite database using the real WebAssembly driver. Verified a full browser restart, category rename and product move, both decimal separators, invalid input and foreign keys, and an existing €2.50 order line remaining unchanged after a price edit to €3.00. A new line used €3.00. Android runtime checks were outside this browser run. | Phase 4 starts with recording Cash and ATM sales. |
 | 2026-12-31 | 3 | Added a tab for every saved category alongside All items. | TypeScript and Chrome passed with a disposable SQLite catalog. Verified filtering, empty tabs, category renaming, product moves, scrolling on narrow screens, and preservation of the order and selected category across rotation and order navigation. | Phase 4 starts with recording Cash and ATM sales. |
+| 2026-12-31 | 4 | Added Cash and ATM recording with an atomic SQLite write and locked order controls during saving. | TypeScript and Chrome passed with a disposable SQLite database. Verified the catalog survived the schema upgrade, duplicate taps saved once, a forced second-line failure rolled back both tables and kept the order, and retry saved one €8.20 Cash sale. A €3.00 ATM sale and the original Cash quantities and prices survived a full browser restart. Android runtime checks were outside this browser run. | Phase 5 starts with daily statistics. |

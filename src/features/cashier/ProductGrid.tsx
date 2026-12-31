@@ -6,11 +6,12 @@ import ProductButton from './ProductButton';
 type Props = {
   columns: number;
   products: Product[];
+  disabled: boolean;
   onProductPress: (product: Product) => void;
   onOpenQuantity: (product: Product) => void;
 };
 
-export default memo(function ProductGrid({ columns, products, onProductPress, onOpenQuantity }: Props) {
+export default memo(function ProductGrid({ columns, products, disabled, onProductPress, onOpenQuantity }: Props) {
   const { fontScale } = useWindowDimensions();
   const minRowHeight = 136 * Math.max(1, fontScale);
   const rows: Product[][] = [];
@@ -28,6 +29,7 @@ export default memo(function ProductGrid({ columns, products, onProductPress, on
                 name={product.name}
                 unitCents={product.unitCents}
                 categoryId={product.categoryId}
+                disabled={disabled}
                 onPress={() => onProductPress(product)}
                 onOpenQuantity={() => onOpenQuantity(product)}
               />
