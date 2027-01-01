@@ -3,7 +3,6 @@ import {
   BackHandler,
   Platform,
   Pressable,
-  StatusBar,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -19,7 +18,8 @@ import { CatalogButton } from '../catalog/CatalogControls';
 import useCatalog from '../catalog/useCatalog';
 import HistoryScreen from '../history/HistoryScreen';
 import StatisticsScreen from '../statistics/StatisticsScreen';
-import MenuTab from './MenuTab';
+import CashierNavigation from './CashierNavigation';
+import CashierViewport from './CashierViewport';
 import OrderPanel from './OrderPanel';
 import ProductGrid from './ProductGrid';
 import ProductQuantityDialog from './ProductQuantityDialog';
@@ -29,6 +29,20 @@ import { colors } from './theme';
 
 export default function CashierScreen() {
   const { width, height } = useWindowDimensions();
+  const [viewport, setViewport] = useState<{ width: number; height: number }>();
+
+  return (
+    <CashierViewport style={styles.screen}>
+      <View style={styles.screen} onLayout={({ nativeEvent: { layout } }) => {
+        setViewport({ width: layout.width, height: layout.height });
+      }}>
+        <Cashier width={viewport?.width ?? width} height={viewport?.height ?? height} />
+      </View>
+    </CashierViewport>
+  );
+}
+
+function Cashier({ width, height }: { width: number; height: number }) {
   const [orderOpen, setOrderOpen] = useState(false);
   const [screen, setScreen] = useState<'cashier' | 'catalog' | 'statistics' | 'history'>('cashier');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
@@ -43,14 +57,11 @@ export default function CashierScreen() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
   const checkoutLock = useRef(false);
   const isAndroid = Platform.OS === 'android';
-  // Edge-to-edge Android windows can place navigation controls along either side in landscape.
-  const sideClearance = isAndroid && width > height ? 48 : 0;
-  const usableWidth = width - 2 * sideClearance;
-  const wide = usableWidth >= 720;
+  const compactLandscape = width > height && height < 480;
+  const wide = width >= 720 && !compactLandscape;
   const showMenu = wide || !orderOpen;
   const showOrder = wide || orderOpen;
-  const menuWidth = wide ? usableWidth - 320 : usableWidth;
-  const columns = menuWidth >= 360 ? 3 : menuWidth >= 300 ? 2 : 1;
+  const menuWidth = wide ? width - 320 : width;
   const { itemCount, totalCents } = getOrderTotals(lines);
   const total = formatEuros(totalCents);
   const itemCountLabel = `${itemCount} ${itemCount === 1 ? 'artigo' : 'artigos'}`;
@@ -60,12 +71,6 @@ export default function CashierScreen() {
   const maxQuantity = quantityUnitCents > 0
     ? Math.min(remainingUnits, Math.floor((Number.MAX_SAFE_INTEGER - totalCents) / quantityUnitCents))
     : remainingUnits;
-  const androidInsets = isAndroid && {
-    // Some landscape windows report zero before the visible status bar is measured.
-    paddingTop: Math.max(StatusBar.currentHeight ?? 0, 32),
-    paddingBottom: 48,
-    paddingHorizontal: sideClearance,
-  };
 
   const tapProduct = useCallback((product: Product) => {
     if (checkoutLock.current) return;
@@ -77,6 +82,12 @@ export default function CashierScreen() {
     if (checkoutLock.current) return;
     dispatchOrder({ type: 'openQuantity', product });
   }, []);
+
+  const selectCategory = useCallback((id: string | null) => {
+    if (checkoutLock.current || id === selectedCategoryId) return;
+    dispatchOrder({ type: 'endTap' });
+    setSelectedCategoryId(id);
+  }, [selectedCategoryId]);
 
   useEffect(() => {
     if (lines.length === 0) checkoutLock.current = false;
@@ -111,7 +122,7 @@ export default function CashierScreen() {
 
   if (screen === 'statistics') {
     return (
-      <View style={[styles.screen, androidInsets]}>
+      <View style={styles.screen}>
         <StatisticsScreen onClose={() => setScreen('cashier')} />
       </View>
     );
@@ -119,7 +130,7 @@ export default function CashierScreen() {
 
   if (screen === 'history') {
     return (
-      <View style={[styles.screen, androidInsets]}>
+      <View style={styles.screen}>
         <HistoryScreen onClose={() => setScreen('cashier')} />
       </View>
     );
@@ -127,7 +138,7 @@ export default function CashierScreen() {
 
   if (screen === 'catalog' && catalog) {
     return (
-      <View style={[styles.screen, androidInsets]}>
+      <View style={styles.screen}>
         <CatalogScreen
           categories={catalog.categories}
           products={catalog.products}
@@ -140,18 +151,10 @@ export default function CashierScreen() {
   }
 
   return (
-    <View style={[styles.screen, wide && styles.wide, androidInsets]}>
+    <View style={[styles.screen, wide && styles.wide]}>
       {showMenu && (
         <View style={styles.menu}>
-          <MenuTab
-            compact={menuWidth < 430}
-            categories={catalog?.categories ?? []}
-            selectedId={selectedCategoryId}
-            onSelect={(id) => {
-              if (id === selectedCategoryId) return;
-              dispatchOrder({ type: 'endTap' });
-              setSelectedCategoryId(id);
-            }}
+          <CashierNavigation
             onOpenCatalog={catalog ? () => {
               if (checkoutLock.current) return;
               dispatchOrder({ type: 'endTap' });
@@ -169,25 +172,28 @@ export default function CashierScreen() {
             }}
             navigationDisabled={checkoutStatus === 'saving'}
           />
-          {visibleProducts && visibleProducts.length > 0 ? (
-            <ProductGrid
-              key={selectedCategoryId ?? 'all'}
-              columns={columns}
-              products={visibleProducts}
-              disabled={checkoutStatus === 'saving'}
-              onProductPress={tapProduct}
-              onOpenQuantity={openProductQuantity}
-            />
-          ) : (
-            <View style={styles.menuStatus}>
-              <Text accessibilityLiveRegion="polite" style={styles.statusLabel}>
-                {catalog
-                  ? (selectedCategoryId === null ? 'Adicione produtos no Catálogo.' : 'Não há produtos nesta categoria.')
-                  : (loadFailed ? 'Não foi possível abrir o catálogo.' : 'A carregar o catálogo…')}
-              </Text>
-              {loadFailed && <CatalogButton label="Tentar novamente" onPress={retry} />}
-            </View>
-          )}
+          <ProductGrid
+            width={menuWidth}
+            compactLandscape={compactLandscape}
+            catalogProductCount={products?.length ?? 0}
+            products={visibleProducts}
+            categories={catalog?.categories}
+            selectedId={selectedCategoryId}
+            disabled={checkoutStatus === 'saving'}
+            onSelectCategory={selectCategory}
+            onProductPress={tapProduct}
+            onOpenQuantity={openProductQuantity}
+            emptyContent={visibleProducts?.length ? undefined : (
+              <View style={styles.menuStatus}>
+                <Text accessibilityLiveRegion="polite" style={styles.statusLabel}>
+                  {catalog
+                    ? (selectedCategoryId === null ? 'Adicione produtos no Catálogo.' : 'Não há produtos nesta categoria.')
+                    : (loadFailed ? 'Não foi possível abrir o catálogo.' : 'A carregar o catálogo…')}
+                </Text>
+                {loadFailed && <CatalogButton label="Tentar novamente" onPress={retry} />}
+              </View>
+            )}
+          />
         </View>
       )}
       {showOrder && (
@@ -226,7 +232,7 @@ export default function CashierScreen() {
             dispatchOrder({ type: 'endTap' });
             setOrderOpen(true);
           }}
-          style={({ pressed }) => [styles.orderBar, pressed && styles.orderBarPressed]}
+          style={({ pressed }) => [styles.orderBar, compactLandscape && styles.orderBarCompact, pressed && styles.orderBarPressed]}
         >
           <View style={styles.orderBarLabel}>
             <Text style={styles.openOrder}>Abrir pedido</Text>
@@ -262,7 +268,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   wide: { flexDirection: 'row' },
   menu: { flex: 1, minWidth: 0 },
-  menuStatus: { alignItems: 'flex-start', padding: 16, gap: 8 },
+  menuStatus: { alignItems: 'flex-start', padding: 8, gap: 8 },
   statusLabel: { color: colors.text, fontSize: 18, fontWeight: '600' },
   orderWide: { width: 320, borderLeftWidth: StyleSheet.hairlineWidth, borderColor: colors.divider },
   orderFull: { flex: 1 },
@@ -278,6 +284,7 @@ const styles = StyleSheet.create({
     borderColor: colors.divider,
   },
   orderBarPressed: { backgroundColor: colors.pressed },
+  orderBarCompact: { minHeight: 52, paddingVertical: 4 },
   orderBarLabel: { flexShrink: 1 },
   openOrder: { color: colors.accent, fontSize: 18, fontWeight: '700' },
   itemCount: { color: colors.text, fontSize: 16, fontWeight: '600' },
