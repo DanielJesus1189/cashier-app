@@ -66,3 +66,16 @@ For every phase, run the matching checklist checks and any relevant existing tes
 3. Fix defects within the agreed scope and repeat affected checks. Leave unverified items open. Do not publish or distribute a build.
 
 **Stop after** reporting the verified flows, remaining issues and device coverage.
+
+## Phase 7 — Order History and Soft Deletion
+
+**Requires** completed sales with stored line items, daily statistics, and the standalone Android checks from Phase 6.
+
+1. Add a **History** navigation tab for completed orders. Group orders by their original local sale date. Make each day collapsible and sort days and their orders from newest to oldest.
+2. Show each order’s identifier, sale time, payment method and total. Let the cashier expand an order to see its purchased items, quantities and recorded unit prices.
+3. Give each active order a **Delete** button and use a native confirmation dialog before making any change. Migrate the existing SQLite `sales` table to add a nullable `deleted_at` field. Existing sales remain active. On confirmation, set `deleted_at` and preserve the original sale and all associated line items.
+4. Move deleted orders to a separate collapsible **Deleted Orders** section. Use the same collapsible day groups, sort order and order details as in active history, based on the original sale date.
+5. After a successful deletion, refresh history and statistics. Exclude deleted orders and their lines from all statistics and revenue calculations. Keep deleted orders in **Deleted Orders** after an app restart.
+6. Follow the existing compact design using native React Native components and the existing dependencies. Support phones and tablets and keep all functionality offline. Permanent deletion and restoration are outside this phase.
+
+**Stop after** verifying the migration, history, deletion, statistics and offline restart checks in CHECKLIST.md using disposable data.
