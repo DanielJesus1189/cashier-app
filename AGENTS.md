@@ -10,6 +10,17 @@ Read PHASES.md and CHECKLIST.md beside this file at the start of every task. Tre
 - Update CHECKLIST.md after implementation or authorized testing. Mark only items supported by evidence. Append a short dated entry with the phase, changes, checks, actual results and next open item. Leave unrun tests unchecked. Reopen regressions. Never reset the checklist.
 - Use disposable test data. Never erase real sales, reset a user's database, publish, or distribute a build without explicit permission.
 
+## Git workflow and standalone commit requests
+
+- Treat a standalone request such as `commit`, `commit changes`, or `commit and push` as explicit authorization to commit and push the current intended project changes using the same Smart Commit workflow below. Inspect status, branch, remote, and diff; verify the changes and relevant checklist criteria; group related changes into logical Conventional Commits; then push to the configured remote on the current branch. Do not add co-author trailers or AI attribution. If there are no new changes, push existing unpushed commits if any; otherwise report that the branch is synchronized. Apply all staging, verification, and blocker rules below. Stop after reporting the commit hashes and push result; do not start or advance a phase. Do not ask for redundant confirmation.
+- When the user requests the next phase (including an explicit phase number), checkpoint the previous phase before making any changes for the new phase. Inspect `git status`, the current branch, the remote and the pending diff first.
+- Verify the previous phase against CHECKLIST.md. Commit its intended, verified changes and push to the configured remote on the current branch. If the work is already committed, push any unpushed commits; if everything is already synchronized, do not create an empty commit. For Phase 1, no previous-phase checkpoint is required.
+- Use Smart Commits: inspect the actual diff, group related changes into logical commits, and write concise, descriptive Conventional Commit messages such as `feat(cashier): add responsive cashier layout` or `fix(sales): preserve order on failed checkout`. Do not invent issue IDs or use issue-tracker commands unless explicitly requested.
+- Never add `Co-authored-by` trailers, AI attribution, generated-by signatures or agent credits to commit messages. Preserve the configured Git author identity and do not impersonate another author.
+- Stage only intended project changes. Respect .gitignore; never force-add ignored agent files, credentials, local databases or unrelated user work. Do not amend existing commits, rewrite history or force-push.
+- If verification fails, the remote or upstream is missing, authentication fails, unrelated changes cannot be safely separated, or the push is rejected, report the blocker and stop before implementing the next phase. Do not silently skip the checkpoint.
+- After a successful push (or confirmation that the branch is already synchronized), implement only the requested phase. Leave its changes ready for the next phase checkpoint unless the user explicitly requests an immediate commit and push.
+
 ## Scope
 
 Build an offline calculator and daily sales log for one cashier on one Android tablet or phone. Keep one current order. Record Cash or ATM after the cashier receives payment externally. Do not process payments or print receipts.
