@@ -60,7 +60,8 @@ export default function CashierScreen() {
     ? Math.min(remainingUnits, Math.floor((Number.MAX_SAFE_INTEGER - totalCents) / quantityUnitCents))
     : remainingUnits;
   const androidInsets = isAndroid && {
-    paddingTop: StatusBar.currentHeight ?? 0,
+    // Some landscape windows report zero before the visible status bar is measured.
+    paddingTop: Math.max(StatusBar.currentHeight ?? 0, 32),
     paddingBottom: 48,
     paddingHorizontal: sideClearance,
   };
