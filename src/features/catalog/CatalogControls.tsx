@@ -3,15 +3,17 @@ import { colors } from '../cashier/theme';
 
 type Props = {
   label: string;
+  accessibilityLabel?: string;
   onPress: () => void;
   disabled?: boolean;
   primary?: boolean;
 };
 
-export function CatalogButton({ label, onPress, disabled, primary }: Props) {
+export function CatalogButton({ label, accessibilityLabel, onPress, disabled, primary }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

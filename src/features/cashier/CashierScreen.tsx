@@ -17,6 +17,7 @@ import { getOrderTotals } from '../../utils/orderTotals';
 import CatalogScreen from '../catalog/CatalogScreen';
 import { CatalogButton } from '../catalog/CatalogControls';
 import useCatalog from '../catalog/useCatalog';
+import HistoryScreen from '../history/HistoryScreen';
 import StatisticsScreen from '../statistics/StatisticsScreen';
 import MenuTab from './MenuTab';
 import OrderPanel from './OrderPanel';
@@ -29,7 +30,7 @@ import { colors } from './theme';
 export default function CashierScreen() {
   const { width, height } = useWindowDimensions();
   const [orderOpen, setOrderOpen] = useState(false);
-  const [screen, setScreen] = useState<'cashier' | 'catalog' | 'statistics'>('cashier');
+  const [screen, setScreen] = useState<'cashier' | 'catalog' | 'statistics' | 'history'>('cashier');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const { catalog, loadFailed, retry, updateCategory, updateProduct } = useCatalog();
   const products = catalog?.products;
@@ -116,6 +117,14 @@ export default function CashierScreen() {
     );
   }
 
+  if (screen === 'history') {
+    return (
+      <View style={[styles.screen, androidInsets]}>
+        <HistoryScreen onClose={() => setScreen('cashier')} />
+      </View>
+    );
+  }
+
   if (screen === 'catalog' && catalog) {
     return (
       <View style={[styles.screen, androidInsets]}>
@@ -135,6 +144,7 @@ export default function CashierScreen() {
       {showMenu && (
         <View style={styles.menu}>
           <MenuTab
+            compact={menuWidth < 430}
             categories={catalog?.categories ?? []}
             selectedId={selectedCategoryId}
             onSelect={(id) => {
@@ -151,6 +161,11 @@ export default function CashierScreen() {
               if (checkoutLock.current) return;
               dispatchOrder({ type: 'endTap' });
               setScreen('statistics');
+            }}
+            onOpenHistory={() => {
+              if (checkoutLock.current) return;
+              dispatchOrder({ type: 'endTap' });
+              setScreen('history');
             }}
             navigationDisabled={checkoutStatus === 'saving'}
           />

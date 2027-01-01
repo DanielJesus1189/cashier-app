@@ -39,5 +39,9 @@ export async function initializeSchema(db: SQLiteDatabase) {
       );
       CREATE INDEX IF NOT EXISTS sales_by_timestamp ON sales(timestamp_ms);
     `);
+    const saleColumns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(sales)');
+    if (!saleColumns.some(({ name }) => name === 'deleted_at')) {
+      await db.execAsync('ALTER TABLE sales ADD COLUMN deleted_at INTEGER');
+    }
   });
 }

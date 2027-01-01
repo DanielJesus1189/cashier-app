@@ -1,5 +1,5 @@
 import type { OrderLine } from '../types/order';
-import type { PaymentMethod } from '../types/sale';
+import type { PaymentMethod, SaleSummary } from '../types/sale';
 import { getOrderTotals } from '../utils/orderTotals';
 import type { LocalDay } from '../utils/date';
 import { runDatabaseOperation } from './index';
@@ -25,6 +25,36 @@ export async function recordSale(method: PaymentMethod, timestampMs: number, lin
   });
 }
 
+export function readSalesHistory() {
+  return runDatabaseOperation((db) => db.getAllAsync<SaleSummary>(`
+    SELECT CAST(id AS TEXT) AS id, timestamp_ms AS timestampMs, method,
+      total_cents AS totalCents, deleted_at AS deletedAt
+    FROM sales
+    ORDER BY timestamp_ms DESC, sales.id DESC
+  `));
+}
+
+export function readSaleLines(saleId: string) {
+  return runDatabaseOperation((db) => db.getAllAsync<OrderLine>(`
+    SELECT product_id AS productId, name, unit_cents AS unitCents, quantity
+    FROM sale_lines
+    WHERE sale_id = ?
+    ORDER BY rowid
+  `, saleId));
+}
+
+export async function softDeleteSale(saleId: string) {
+  return runDatabaseOperation(async (db) => {
+    const deletedAt = Date.now();
+    const result = await db.runAsync(
+      'UPDATE sales SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL',
+      deletedAt, saleId,
+    );
+    if (result.changes !== 1) throw new Error('O pedido já não está ativo.');
+    return deletedAt;
+  });
+}
+
 type SaleRow = {
   saleId: string;
   method: PaymentMethod;
@@ -43,7 +73,7 @@ export async function readDailyStatistics(day: LocalDay) {
       sale_lines.unit_cents AS unitCents
     FROM sales
     LEFT JOIN sale_lines ON sale_lines.sale_id = sales.id
-    WHERE sales.timestamp_ms >= ? AND sales.timestamp_ms < ?
+    WHERE sales.timestamp_ms >= ? AND sales.timestamp_ms < ? AND sales.deleted_at IS NULL
     ORDER BY sales.timestamp_ms, sales.id
   `, day.startMs, day.endMs));
 

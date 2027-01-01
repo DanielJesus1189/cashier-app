@@ -4,28 +4,30 @@ import type { Category } from '../../types/category';
 import { colors } from './theme';
 
 type Props = {
+  compact: boolean;
   categories: Category[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onOpenCatalog?: () => void;
   onOpenStatistics: () => void;
+  onOpenHistory: () => void;
   navigationDisabled: boolean;
 };
 
 export default function MenuTab({
-  categories, selectedId, onSelect, onOpenCatalog, onOpenStatistics, navigationDisabled,
+  compact, categories, selectedId, onSelect, onOpenCatalog, onOpenStatistics, onOpenHistory, navigationDisabled,
 }: Props) {
   const strip = useRef<ComponentRef<typeof ScrollView>>(null);
   const tabs = [{ id: null, name: 'Todos os artigos' }, ...categories];
 
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, compact && styles.compact]}>
       <ScrollView
         ref={strip}
         horizontal
         role="tablist"
         accessibilityLabel="Categorias de produtos"
-        style={styles.strip}
+        style={compact ? styles.compactStrip : styles.strip}
         keyboardShouldPersistTaps="handled"
       >
         {tabs.map(({ id, name }) => {
@@ -68,6 +70,15 @@ export default function MenuTab({
         >
           <Text style={[styles.label, navigationDisabled && styles.disabledLabel]}>Vendas</Text>
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          disabled={navigationDisabled}
+          accessibilityState={{ disabled: navigationDisabled }}
+          onPress={onOpenHistory}
+          style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+        >
+          <Text style={[styles.label, navigationDisabled && styles.disabledLabel]}>History</Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -80,8 +91,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.divider,
   },
+  compact: { flexDirection: 'column' },
+  compactStrip: { flexGrow: 0 },
   strip: { flex: 1, minWidth: 0 },
-  navigation: { flexDirection: 'row', flexShrink: 0 },
+  navigation: { flexDirection: 'row', flexWrap: 'wrap', flexShrink: 0 },
   action: { minHeight: 52, minWidth: 48, justifyContent: 'center', paddingHorizontal: 12 },
   pressed: { backgroundColor: colors.pressed },
   tab: {
