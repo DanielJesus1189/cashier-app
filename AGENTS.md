@@ -39,7 +39,7 @@ Keep product buttons consistent in size with name and price. Keep Cash and ATM i
 
 ## Data rules
 
-- Defaults are euros, English labels and the device's local calendar day. Use integer cents from input through storage. Accept a comma or point as the decimal separator. Reject invalid prices and nonpositive quantities. Removing the last unit removes the line.
+- Defaults are euros, European Portuguese labels and the device's local calendar day. Use integer cents from input through storage. Accept a comma or point as the decimal separator. Reject invalid prices and nonpositive quantities. Removing the last unit removes the line.
 - Use stable product IDs. Keep the name and unit price captured when a line is added. Catalog edits apply to later orders. Preserve historical sales even if a product changes.
 - Store each sale's timestamp, method, total and lines in one SQLite transaction. Each line stores product ID, name, unit cents and quantity. Prevent double submission. Clear the order only after commit. On failure retain it and offer retry.
 - Derive daily figures from committed sales. Filter from local midnight inclusive to the next local midnight exclusive. Aggregate by product ID using the recorded line prices. Cash plus ATM must equal daily revenue.

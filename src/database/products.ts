@@ -12,8 +12,8 @@ export async function listProducts() {
 export async function saveProduct(product: Omit<Product, 'id'>, id?: string): Promise<Product> {
   const name = product.name.trim();
   const { unitCents, categoryId } = product;
-  if (!name) throw new Error('Enter a product name.');
-  if (!Number.isSafeInteger(unitCents) || unitCents < 0) throw new Error('Enter a valid price.');
+  if (!name) throw new Error('Introduza o nome do produto.');
+  if (!Number.isSafeInteger(unitCents) || unitCents < 0) throw new Error('Introduza um preço válido.');
 
   return runDatabaseOperation(async (db) => {
     if (id === undefined) {
@@ -28,7 +28,7 @@ export async function saveProduct(product: Omit<Product, 'id'>, id?: string): Pr
       'UPDATE products SET name = ?, unit_cents = ?, category_id = ? WHERE id = ?',
       name, unitCents, categoryId, id,
     );
-    if (result.changes !== 1) throw new Error('Product not found.');
+    if (result.changes !== 1) throw new Error('Produto não encontrado.');
     return { id, name, unitCents, categoryId };
   });
 }

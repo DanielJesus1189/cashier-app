@@ -1,11 +1,23 @@
-export function formatEuros(cents: number | bigint) {
+function formatEuroAmount(cents: number | bigint, groupThousands: boolean) {
   const amount = BigInt(cents);
   const absoluteCents = amount < 0n ? -amount : amount;
   const remainder = absoluteCents % 100n;
-  const wholeEuros = absoluteCents / 100n;
+  const wholeEuros = (absoluteCents / 100n).toString();
   const sign = amount < 0n ? '-' : '';
 
-  return `${sign}€${wholeEuros}.${String(remainder).padStart(2, '0')}`;
+  // Group the exact digits because Android Hermes cannot format BigInt with Intl.
+  const whole = groupThousands && wholeEuros.length > 4
+    ? wholeEuros.replace(/\B(?=(\d{3})+$)/g, '\u00a0')
+    : wholeEuros;
+  return `${sign}${whole},${String(remainder).padStart(2, '0')}`;
+}
+
+export function formatEuros(cents: number | bigint) {
+  return `${formatEuroAmount(cents, true)}\u00a0€`;
+}
+
+export function formatEuroInput(cents: number) {
+  return formatEuroAmount(cents, false);
 }
 
 export function parseEuroCents(text: string): number | null {

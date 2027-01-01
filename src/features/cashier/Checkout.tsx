@@ -1,5 +1,5 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { paymentMethods, type PaymentMethod } from '../../types/sale';
+import { paymentLabels, paymentMethods, type PaymentMethod } from '../../types/sale';
 import { colors } from './theme';
 
 export type CheckoutStatus = 'idle' | 'saving' | 'failed';
@@ -13,9 +13,9 @@ type Props = {
 
 export default function Checkout({ empty, editingQuantity, status, onRecord }: Props) {
   const disabled = empty || editingQuantity || status === 'saving';
-  const message = status === 'saving' ? 'Saving sale…'
-    : editingQuantity ? 'Finish editing the quantity to save.'
-    : status === 'failed' ? 'Could not save the sale. Tap Cash or ATM to retry.' : '';
+  const message = status === 'saving' ? 'A registar a venda…'
+    : editingQuantity ? 'Conclua a edição da quantidade para registar a venda.'
+    : status === 'failed' ? 'Não foi possível registar a venda. Toque em Numerário ou Multibanco para tentar novamente.' : '';
 
   return (
     <View style={styles.checkout}>
@@ -28,12 +28,12 @@ export default function Checkout({ empty, editingQuantity, status, onRecord }: P
             key={method}
             disabled={disabled}
             accessibilityRole="button"
-            accessibilityHint="Review the payment before recording it."
+            accessibilityHint="Verifique os dados do pagamento antes de o registar."
             accessibilityState={{ disabled }}
             onPress={() => onRecord(method)}
             style={({ pressed }) => [styles.action, pressed && styles.pressed, disabled && styles.disabled]}
           >
-            <Text style={[styles.label, disabled && styles.disabledLabel]}>{method}</Text>
+            <Text style={[styles.label, disabled && styles.disabledLabel]}>{paymentLabels[method]}</Text>
           </Pressable>
         ))}
       </View>
@@ -52,10 +52,10 @@ export function PaymentConfirmation({ method, total, onCancel, onConfirm }: Conf
   return (
     <Modal transparent visible onRequestClose={onCancel} supportedOrientations={['portrait', 'landscape']}>
       <ScrollView style={styles.overlay} contentContainerStyle={styles.center}>
-        <View accessibilityViewIsModal role="dialog" accessibilityLabel="Confirm payment" style={styles.dialog}>
-          <Text accessibilityRole="header" style={styles.heading}>Confirm payment</Text>
+        <View accessibilityViewIsModal role="dialog" accessibilityLabel="Confirmar pagamento" style={styles.dialog}>
+          <Text accessibilityRole="header" style={styles.heading}>Confirmar pagamento</Text>
           <View style={styles.review}>
-            <Text style={styles.method}>{method}</Text>
+            <Text style={styles.method}>{paymentLabels[method]}</Text>
             <Text style={styles.total}>{total}</Text>
           </View>
           <View style={styles.actions}>
@@ -64,14 +64,14 @@ export function PaymentConfirmation({ method, total, onCancel, onConfirm }: Conf
               onPress={onCancel}
               style={({ pressed }) => [styles.action, styles.cancel, pressed && styles.cancelPressed]}
             >
-              <Text style={[styles.label, styles.cancelLabel]}>Cancel</Text>
+              <Text style={[styles.label, styles.cancelLabel]}>Cancelar</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
               onPress={onConfirm}
               style={({ pressed }) => [styles.action, pressed && styles.pressed]}
             >
-              <Text style={styles.label}>Confirm</Text>
+              <Text style={styles.label}>Confirmar</Text>
             </Pressable>
           </View>
         </View>

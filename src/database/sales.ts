@@ -5,9 +5,9 @@ import type { LocalDay } from '../utils/date';
 import { runDatabaseOperation } from './index';
 
 export async function recordSale(method: PaymentMethod, timestampMs: number, lines: OrderLine[]) {
-  if (lines.length === 0) throw new Error('Cannot save an empty order.');
+  if (lines.length === 0) throw new Error('Não é possível registar um pedido sem artigos.');
   const { totalCents } = getOrderTotals(lines);
-  if (!Number.isSafeInteger(totalCents) || totalCents < 0) throw new Error('Invalid sale total.');
+  if (!Number.isSafeInteger(totalCents) || totalCents < 0) throw new Error('Total da venda inválido.');
 
   await runDatabaseOperation(async (db) => {
     await db.withTransactionAsync(async () => {
@@ -72,6 +72,6 @@ export async function readDailyStatistics(day: LocalDay) {
   return {
     payments,
     totalCents: payments.Cash + payments.ATM,
-    products: [...byProduct.values()].sort((a, b) => a.name.localeCompare(b.name, 'en')),
+    products: [...byProduct.values()].sort((a, b) => a.name.localeCompare(b.name, 'pt-PT')),
   };
 }

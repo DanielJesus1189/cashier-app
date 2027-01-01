@@ -52,7 +52,7 @@ export default function CashierScreen() {
   const columns = menuWidth >= 360 ? 3 : menuWidth >= 300 ? 2 : 1;
   const { itemCount, totalCents } = getOrderTotals(lines);
   const total = formatEuros(totalCents);
-  const itemCountLabel = `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`;
+  const itemCountLabel = `${itemCount} ${itemCount === 1 ? 'artigo' : 'artigos'}`;
   const quantityUnitCents = lines.find((line) => line.productId === quantityProduct?.id)?.unitCents
     ?? quantityProduct?.unitCents ?? 0;
   const remainingUnits = Number.MAX_SAFE_INTEGER - itemCount;
@@ -167,10 +167,10 @@ export default function CashierScreen() {
             <View style={styles.menuStatus}>
               <Text accessibilityLiveRegion="polite" style={styles.statusLabel}>
                 {catalog
-                  ? (selectedCategoryId === null ? 'Add products in Catalog.' : 'No products in this category.')
-                  : (loadFailed ? 'Could not open the catalog.' : 'Loading catalog…')}
+                  ? (selectedCategoryId === null ? 'Adicione produtos no Catálogo.' : 'Não há produtos nesta categoria.')
+                  : (loadFailed ? 'Não foi possível abrir o catálogo.' : 'A carregar o catálogo…')}
               </Text>
-              {loadFailed && <CatalogButton label="Retry" onPress={retry} />}
+              {loadFailed && <CatalogButton label="Tentar novamente" onPress={retry} />}
             </View>
           )}
         </View>
@@ -206,7 +206,7 @@ export default function CashierScreen() {
       {!showOrder && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Open order, ${itemCountLabel}, ${total}`}
+          accessibilityLabel={`Abrir pedido, ${itemCountLabel}, ${total}`}
           onPress={() => {
             dispatchOrder({ type: 'endTap' });
             setOrderOpen(true);
@@ -214,7 +214,7 @@ export default function CashierScreen() {
           style={({ pressed }) => [styles.orderBar, pressed && styles.orderBarPressed]}
         >
           <View style={styles.orderBarLabel}>
-            <Text style={styles.openOrder}>Open order</Text>
+            <Text style={styles.openOrder}>Abrir pedido</Text>
             <Text style={styles.itemCount}>{itemCountLabel}</Text>
           </View>
           <Text style={styles.total}>{total}</Text>

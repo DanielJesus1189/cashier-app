@@ -34,7 +34,7 @@ export default function ProductButton({ name, unitCents, categoryId, disabled, o
       disabled={disabled}
       accessibilityState={{ disabled }}
       accessibilityLabel={`${name}, ${price}`}
-      accessibilityActions={[{ name: 'chooseQuantity', label: 'Choose quantity' }]}
+      accessibilityActions={[{ name: 'chooseQuantity', label: 'Escolher quantidade' }]}
       onAccessibilityAction={({ nativeEvent }) => {
         if (nativeEvent.actionName === 'chooseQuantity') onOpenQuantity();
       }}

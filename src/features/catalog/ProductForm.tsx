@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Category } from '../../types/category';
 import type { Product } from '../../types/product';
-import { formatEuros, parseEuroCents } from '../../utils/currency';
+import { formatEuroInput, parseEuroCents } from '../../utils/currency';
 import { colors } from '../cashier/theme';
 import { CatalogButton, formStyles } from './CatalogControls';
 
@@ -15,18 +15,18 @@ type Props = {
 
 export default function ProductForm({ product, categories, saving, onSave }: Props) {
   const [name, setName] = useState(product?.name ?? '');
-  const [price, setPrice] = useState(product ? formatEuros(product.unitCents).slice(1) : '');
+  const [price, setPrice] = useState(product ? formatEuroInput(product.unitCents) : '');
   const [categoryId, setCategoryId] = useState(product?.categoryId ?? categories[0]?.id ?? '');
   const [error, setError] = useState('');
 
   function submit() {
     const unitCents = parseEuroCents(price);
     if (!name.trim()) {
-      setError('Enter a product name.');
+      setError('Introduza o nome do produto.');
     } else if (unitCents === null) {
-      setError('Enter a price with up to two decimal places.');
+      setError('Introduza um preço com até duas casas decimais.');
     } else if (!categories.some((category) => category.id === categoryId)) {
-      setError('Choose a category.');
+      setError('Selecione uma categoria.');
     } else {
       setError('');
       onSave({ name: name.trim(), unitCents, categoryId });
@@ -35,24 +35,24 @@ export default function ProductForm({ product, categories, saving, onSave }: Pro
 
   return (
     <View style={formStyles.form}>
-      <Text style={formStyles.label}>Product name</Text>
+      <Text style={formStyles.label}>Nome do produto</Text>
       <TextInput
-        accessibilityLabel="Product name"
+        accessibilityLabel="Nome do produto"
         value={name}
         onChangeText={setName}
         editable={!saving}
         style={formStyles.input}
       />
-      <Text style={formStyles.label}>Price (€)</Text>
+      <Text style={formStyles.label}>Preço (€)</Text>
       <TextInput
-        accessibilityLabel="Price in euros"
+        accessibilityLabel="Preço em euros"
         inputMode="decimal"
         value={price}
         onChangeText={setPrice}
         editable={!saving}
         style={formStyles.input}
       />
-      <Text style={formStyles.label}>Category</Text>
+      <Text style={formStyles.label}>Categoria</Text>
       <View role="radiogroup" style={formStyles.actions}>
         {categories.map((category) => {
           const checked = categoryId === category.id;
@@ -72,7 +72,7 @@ export default function ProductForm({ product, categories, saving, onSave }: Pro
       </View>
       {error !== '' && <Text accessibilityLiveRegion="polite" style={formStyles.error}>{error}</Text>}
       <View style={formStyles.actions}>
-        <CatalogButton label="Save product" onPress={submit} disabled={saving} primary />
+        <CatalogButton label="Guardar produto" onPress={submit} disabled={saving} primary />
       </View>
     </View>
   );

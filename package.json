@@ -1,6 +1,6 @@
 {
-  "name": "cashier-app",
-  "version": "1.0.0",
+  "name": "caixa-instituna",
+  "version": "1.0.1",
   "main": "index.ts",
   "dependencies": {
     "expo": "~58.1.5",

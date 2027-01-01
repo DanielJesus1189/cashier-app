@@ -15,7 +15,7 @@ export default function CategoryForm({ category, saving, onSave }: Props) {
 
   function submit() {
     if (!name.trim()) {
-      setError('Enter a category name.');
+      setError('Introduza o nome da categoria.');
       return;
     }
     onSave(name.trim());
@@ -23,9 +23,9 @@ export default function CategoryForm({ category, saving, onSave }: Props) {
 
   return (
     <View style={formStyles.form}>
-      <Text style={formStyles.label}>Category name</Text>
+      <Text style={formStyles.label}>Nome da categoria</Text>
       <TextInput
-        accessibilityLabel="Category name"
+        accessibilityLabel="Nome da categoria"
         value={name}
         editable={!saving}
         onChangeText={(text) => {
@@ -38,7 +38,7 @@ export default function CategoryForm({ category, saving, onSave }: Props) {
       />
       {error !== '' && <Text accessibilityLiveRegion="polite" style={formStyles.error}>{error}</Text>}
       <View style={formStyles.actions}>
-        <CatalogButton label="Save category" onPress={submit} disabled={saving} primary />
+        <CatalogButton label="Guardar categoria" onPress={submit} disabled={saving} primary />
       </View>
     </View>
   );

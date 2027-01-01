@@ -29,10 +29,10 @@ export default function OrderPanel({
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.heading}>Order</Text>
+        <Text accessibilityRole="header" style={styles.heading}>Pedido</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Clear order"
+          accessibilityLabel="Limpar pedido"
           accessibilityState={{ disabled: clearDisabled }}
           disabled={clearDisabled}
           onPress={() => {
@@ -51,12 +51,12 @@ export default function OrderPanel({
             onPress={onClose}
             style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
           >
-            <Text style={[styles.headerButtonLabel, saving && styles.disabledLabel]}>Back to menu</Text>
+            <Text style={[styles.headerButtonLabel, saving && styles.disabledLabel]}>Voltar ao menu</Text>
           </Pressable>
         )}
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.items}>
-        {empty && <Text style={styles.empty}>No items</Text>}
+        {empty && <Text style={styles.empty}>Sem artigos</Text>}
         {lines.map((line) => (
           <OrderItem
             key={line.productId}

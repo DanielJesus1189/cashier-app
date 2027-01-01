@@ -16,7 +16,7 @@ export default function MenuTab({
   categories, selectedId, onSelect, onOpenCatalog, onOpenStatistics, navigationDisabled,
 }: Props) {
   const strip = useRef<ComponentRef<typeof ScrollView>>(null);
-  const tabs = [{ id: null, name: 'All items' }, ...categories];
+  const tabs = [{ id: null, name: 'Todos os artigos' }, ...categories];
 
   return (
     <View style={styles.header}>
@@ -24,7 +24,7 @@ export default function MenuTab({
         ref={strip}
         horizontal
         role="tablist"
-        accessibilityLabel="Product categories"
+        accessibilityLabel="Categorias de produtos"
         style={styles.strip}
         keyboardShouldPersistTaps="handled"
       >
@@ -56,7 +56,7 @@ export default function MenuTab({
             onPress={onOpenCatalog}
             style={({ pressed }) => [styles.action, pressed && styles.pressed]}
           >
-            <Text style={[styles.label, navigationDisabled && styles.disabledLabel]}>Catalog</Text>
+            <Text style={[styles.label, navigationDisabled && styles.disabledLabel]}>Catálogo</Text>
           </Pressable>
         )}
         <Pressable
@@ -66,7 +66,7 @@ export default function MenuTab({
           onPress={onOpenStatistics}
           style={({ pressed }) => [styles.action, pressed && styles.pressed]}
         >
-          <Text style={[styles.label, navigationDisabled && styles.disabledLabel]}>Stats</Text>
+          <Text style={[styles.label, navigationDisabled && styles.disabledLabel]}>Vendas</Text>
         </Pressable>
       </View>
     </View>

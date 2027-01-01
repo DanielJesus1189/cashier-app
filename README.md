@@ -1,18 +1,18 @@
-# Cashier
+# caixa-instituna
 
-Cashier is an offline order calculator and daily sales log for one cashier on an Android phone or tablet. It uses euros and records Cash or ATM payments received separately. The catalog and confirmed sales are stored in SQLite on the device.
+A caixa-instituna permite calcular pedidos e registar as vendas do dia sem ligação à Internet, num telemóvel ou tablet Android. Os preços são em euros e os pagamentos em numerário ou por Multibanco são recebidos à parte. O catálogo e as vendas confirmadas ficam guardados no dispositivo.
 
-## Install and use on Android
+## Instalar e utilizar no Android
 
-Cashier 1.0.0 requires Android 7.0 (API 24) or later. The signed release APK supports ARM64, 32-bit ARM, and x86_64 devices.
+A aplicação requer o Android 7.0 (API 24) ou posterior. O APK assinado é compatível com dispositivos ARM64, ARM de 32 bits e x86_64.
 
-1. Get the signed Cashier APK from the person deploying the app. This repository contains the source code. The APK is built separately.
-2. Open the APK on your Android device and tap **Install**. If prompted, grant **Allow from this source** to the browser or file manager that opened the APK. You can turn that permission off after installation. [Google’s Android installation instructions](https://support.google.com/pixelphone/answer/7391672?hl=en)
-3. Open **cashier-app**. The first launch starts with an empty catalog. Open **Catalog**, add a category, then add a product. Enter prices such as `2.50` or `2,50`.
-4. Tap a product once to add one unit. Double-tap it to enter a quantity. On a phone, tap **Open order** to review the order. The order stays beside the menu on a wide display.
-5. After receiving payment, select **Cash** or **ATM**, review the amount, and tap **Confirm** to save. **Stats** shows today’s sales by payment method and product, using the device’s local date.
+1. Peça o APK assinado da caixa-instituna à pessoa responsável pela instalação.
+2. Abra o APK no dispositivo Android e toque em **Instalar**. Se o Android pedir autorização, permita a instalação a partir do navegador ou gestor de ficheiros que abriu o APK. Pode desativar essa permissão depois de instalar. [Instruções do Android](https://support.google.com/pixelphone/answer/7391672?hl=pt-PT)
+3. Abra a **caixa-instituna**. Na primeira utilização, abra o **Catálogo**, adicione uma categoria e depois um produto. Pode introduzir preços como `2,50` ou `2.50`.
+4. Toque uma vez num produto para adicionar uma unidade. Toque duas vezes para indicar a quantidade. Num telemóvel, toque em **Abrir pedido** para rever o pedido. Num ecrã largo, o pedido aparece ao lado do menu.
+5. Depois de receber o pagamento, selecione **Numerário** ou **Multibanco**, verifique o valor e toque em **Confirmar**. A secção **Vendas** apresenta as vendas do dia por método de pagamento e por produto, de acordo com a data local do dispositivo.
 
-Install updates over the existing app using the same package ID and compatible signing key to keep the catalog and sales. Uninstalling or clearing app storage removes the local data. Unfinished orders are kept in memory and disappear when the app is fully closed.
+Instale as atualizações sobre a aplicação existente, com o mesmo identificador e uma chave de assinatura compatível, para manter o catálogo e as vendas. Desinstalar a aplicação ou limpar o armazenamento apaga os dados locais. Os pedidos por concluir desaparecem quando a aplicação é fechada por completo.
 
 ## Development
 

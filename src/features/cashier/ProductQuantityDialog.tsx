@@ -21,11 +21,11 @@ export default function ProductQuantityDialog({ product, maxQuantity, onCancel, 
 
     const quantity = parseQuantity(text);
     if (quantity === null) {
-      setError('Enter a positive whole number.');
+      setError('Introduza um número inteiro positivo.');
       return;
     }
     if (quantity > maxQuantity) {
-      setError('That quantity is too large for this order.');
+      setError('Essa quantidade é demasiado elevada para este pedido.');
       return;
     }
 
@@ -37,11 +37,11 @@ export default function ProductQuantityDialog({ product, maxQuantity, onCancel, 
     <Modal transparent visible onRequestClose={onCancel} supportedOrientations={['portrait', 'landscape']}>
       <KeyboardAvoidingView style={styles.overlay}>
         <ScrollView contentContainerStyle={styles.center} keyboardShouldPersistTaps="handled">
-          <View accessibilityViewIsModal role="dialog" accessibilityLabel="Add units" style={styles.dialog}>
-            <Text accessibilityRole="header" style={styles.heading}>Add units</Text>
+          <View accessibilityViewIsModal role="dialog" accessibilityLabel="Adicionar unidades" style={styles.dialog}>
+            <Text accessibilityRole="header" style={styles.heading}>Adicionar unidades</Text>
             <Text style={styles.product}>{product.name}</Text>
             <TextInput
-              accessibilityLabel="Units to add"
+              accessibilityLabel="Unidades a adicionar"
               inputMode="numeric"
               returnKeyType="done"
               selectTextOnFocus
@@ -60,14 +60,14 @@ export default function ProductQuantityDialog({ product, maxQuantity, onCancel, 
                 onPress={onCancel}
                 style={({ pressed }) => [styles.action, pressed && styles.pressed]}
               >
-                <Text style={styles.actionLabel}>Cancel</Text>
+                <Text style={styles.actionLabel}>Cancelar</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 onPress={submit}
                 style={({ pressed }) => [styles.action, styles.add, pressed && styles.addPressed]}
               >
-                <Text style={[styles.actionLabel, styles.addLabel]}>Add</Text>
+                <Text style={[styles.actionLabel, styles.addLabel]}>Adicionar</Text>
               </Pressable>
             </View>
           </View>

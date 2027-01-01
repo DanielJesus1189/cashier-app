@@ -51,7 +51,7 @@ export default function CatalogScreen({ categories, products, onSaveCategory, on
       await change();
       setEditor(null);
     } catch {
-      setSaveError('Could not save your changes. Try again.');
+      setSaveError('Não foi possível guardar as alterações. Tente novamente.');
     } finally {
       saveLock.current = false;
       setSaving(false);
@@ -59,17 +59,17 @@ export default function CatalogScreen({ categories, products, onSaveCategory, on
   }
 
   const heading = editor?.kind === 'category'
-    ? (editor.category ? 'Rename category' : 'Add category')
+    ? (editor.category ? 'Mudar o nome da categoria' : 'Adicionar categoria')
     : editor?.kind === 'product'
-      ? (editor.product ? 'Edit product' : 'Add product')
-      : 'Catalog';
+      ? (editor.product ? 'Editar produto' : 'Adicionar produto')
+      : 'Catálogo';
 
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
         <Text accessibilityRole="header" style={styles.title}>{heading}</Text>
         <CatalogButton
-          label={editor ? 'Back to catalog' : 'Back to cashier'}
+          label={editor ? 'Voltar ao catálogo' : 'Voltar à caixa'}
           disabled={saving}
           onPress={() => {
             if (editor) {
@@ -105,38 +105,38 @@ export default function CatalogScreen({ categories, products, onSaveCategory, on
         {!editor && (
           <>
             <View style={styles.section}>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>Categories</Text>
-              <CatalogButton label="Add category" onPress={() => setEditor({ kind: 'category' })} primary />
+              <Text accessibilityRole="header" style={styles.sectionTitle}>Categorias</Text>
+              <CatalogButton label="Adicionar categoria" onPress={() => setEditor({ kind: 'category' })} primary />
             </View>
             {categories.map((category) => (
               <Pressable
                 key={category.id}
                 accessibilityRole="button"
-                accessibilityLabel={`Rename category ${category.name}`}
+                accessibilityLabel={`Mudar o nome da categoria ${category.name}`}
                 onPress={() => setEditor({ kind: 'category', category })}
                 style={({ pressed }) => [styles.row, pressed && styles.pressed]}
               >
                 <Text style={styles.rowTitle}>{category.name}</Text>
-                <Text style={styles.editLabel}>Rename</Text>
+                <Text style={styles.editLabel}>Mudar nome</Text>
               </Pressable>
             ))}
             <View style={styles.section}>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>Products</Text>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>Produtos</Text>
               <CatalogButton
-                label="Add product"
+                label="Adicionar produto"
                 disabled={categories.length === 0}
                 onPress={() => setEditor({ kind: 'product' })}
                 primary
               />
             </View>
-            {categories.length === 0 && <Text style={styles.detail}>Add a category before adding products.</Text>}
+            {categories.length === 0 && <Text style={styles.detail}>Adicione uma categoria antes de adicionar produtos.</Text>}
             {products.map((product) => {
               const category = categories.find((item) => item.id === product.categoryId);
               return (
                 <Pressable
                   key={product.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`Edit product ${product.name}`}
+                  accessibilityLabel={`Editar produto ${product.name}`}
                   onPress={() => setEditor({ kind: 'product', product })}
                   style={({ pressed }) => [styles.row, pressed && styles.pressed]}
                 >
@@ -145,7 +145,7 @@ export default function CatalogScreen({ categories, products, onSaveCategory, on
                     <Text style={styles.detail}>{category?.name}</Text>
                   </View>
                   <Text style={styles.rowTitle}>{formatEuros(product.unitCents)}</Text>
-                  <Text style={styles.editLabel}>Edit</Text>
+                  <Text style={styles.editLabel}>Editar</Text>
                 </Pressable>
               );
             })}

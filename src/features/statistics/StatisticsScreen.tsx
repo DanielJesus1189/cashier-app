@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState, BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { readDailyStatistics } from '../../database/sales';
-import { paymentMethods } from '../../types/sale';
+import { paymentLabels, paymentMethods } from '../../types/sale';
 import { formatEuros } from '../../utils/currency';
 import { getLocalDay, type LocalDay } from '../../utils/date';
 import { colors } from '../cashier/theme';
@@ -61,58 +61,58 @@ export default function StatisticsScreen({ onClose }: { onClose: () => void }) {
 
   const current = report?.day === day && report.attempt === attempt ? report : null;
   const data = current?.data;
-  const dateLabel = new Date(day.startMs).toLocaleDateString('en-GB', {
+  const dateLabel = new Date(day.startMs).toLocaleDateString('pt-PT', {
     day: 'numeric', month: 'long', year: 'numeric',
   });
 
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.heading}>Daily statistics</Text>
+        <Text accessibilityRole="header" style={styles.heading}>Estatísticas diárias</Text>
         <Pressable
           accessibilityRole="button"
           onPress={onClose}
           style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         >
-          <Text style={styles.buttonLabel}>Back to cashier</Text>
+          <Text style={styles.buttonLabel}>Voltar à caixa</Text>
         </Pressable>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.date}>{dateLabel}</Text>
-        {!current && <Text accessibilityLiveRegion="polite" style={styles.label}>Loading sales…</Text>}
+        {!current && <Text accessibilityLiveRegion="polite" style={styles.label}>A carregar as vendas…</Text>}
         {current && !current.data && (
           <View style={styles.error}>
-            <Text accessibilityLiveRegion="polite" style={styles.label}>Could not load sales.</Text>
+            <Text accessibilityLiveRegion="polite" style={styles.label}>Não foi possível carregar as vendas.</Text>
             <Pressable
               accessibilityRole="button"
               onPress={() => setAttempt((value) => value + 1)}
               style={({ pressed }) => [styles.button, pressed && styles.pressed]}
             >
-              <Text style={styles.buttonLabel}>Retry</Text>
+              <Text style={styles.buttonLabel}>Tentar novamente</Text>
             </Pressable>
           </View>
         )}
         {data && (
           <>
             <View style={styles.totalRow}>
-              <Text style={styles.label}>Total revenue</Text>
+              <Text style={styles.label}>Receita total</Text>
               <Text style={styles.total}>{formatEuros(data.totalCents)}</Text>
             </View>
             {paymentMethods.map((method) => (
               <View key={method} style={styles.row}>
-                <Text style={styles.label}>{method}</Text>
+                <Text style={styles.label}>{paymentLabels[method]}</Text>
                 <Text style={styles.amount}>{formatEuros(data.payments[method])}</Text>
               </View>
             ))}
-            <Text accessibilityRole="header" style={styles.productsHeading}>Products sold</Text>
+            <Text accessibilityRole="header" style={styles.productsHeading}>Produtos vendidos</Text>
             {data.products.length === 0 ? (
-              <Text style={styles.label}>No products sold today.</Text>
+              <Text style={styles.label}>Ainda não há produtos vendidos hoje.</Text>
             ) : (
               data.products.map((product) => (
                 <View key={product.productId} style={styles.row}>
                   <View style={styles.product}>
                     <Text style={styles.label}>{product.name}</Text>
-                    <Text style={styles.units}>{product.units.toString()} {product.units === 1n ? 'unit' : 'units'}</Text>
+                    <Text style={styles.units}>{product.units.toString()} {product.units === 1n ? 'unidade' : 'unidades'}</Text>
                   </View>
                   <Text style={styles.amount}>{formatEuros(product.revenueCents)}</Text>
                 </View>

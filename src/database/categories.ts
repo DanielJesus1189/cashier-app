@@ -8,7 +8,7 @@ export async function listCategories() {
 
 export async function saveCategory(name: string, id?: string): Promise<Category> {
   const cleanName = name.trim();
-  if (!cleanName) throw new Error('Enter a category name.');
+  if (!cleanName) throw new Error('Introduza o nome da categoria.');
 
   return runDatabaseOperation(async (db) => {
     if (id === undefined) {
@@ -17,7 +17,7 @@ export async function saveCategory(name: string, id?: string): Promise<Category>
     }
 
     const result = await db.runAsync('UPDATE categories SET name = ? WHERE id = ?', cleanName, id);
-    if (result.changes !== 1) throw new Error('Category not found.');
+    if (result.changes !== 1) throw new Error('Categoria não encontrada.');
     return { id, name: cleanName };
   });
 }

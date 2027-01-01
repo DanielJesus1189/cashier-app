@@ -45,7 +45,7 @@ export default function OrderItem({ line, disabled, onDraftChange, onQuantityCha
       <View style={styles.heading}>
         <View style={styles.description}>
           <Text style={styles.name}>{line.name}</Text>
-          <Text style={styles.unitPrice}>{formatEuros(line.unitCents)} each</Text>
+          <Text style={styles.unitPrice}>{formatEuros(line.unitCents)} por unidade</Text>
         </View>
         <Text style={styles.amount}>{formatEuros(line.unitCents * line.quantity)}</Text>
       </View>
@@ -53,14 +53,14 @@ export default function OrderItem({ line, disabled, onDraftChange, onQuantityCha
         <Pressable
           disabled={disabled}
           accessibilityRole="button"
-          accessibilityLabel={`Decrease quantity for ${line.name}`}
+          accessibilityLabel={`Diminuir a quantidade de ${line.name}`}
           onPress={() => adjustQuantity(-1)}
           style={({ pressed }) => [styles.control, pressed && styles.pressed]}
         >
           <Text style={styles.adjustLabel}>−</Text>
         </Pressable>
         <TextInput
-          accessibilityLabel={`Quantity for ${line.name}`}
+          accessibilityLabel={`Quantidade de ${line.name}`}
           inputMode="numeric"
           returnKeyType="done"
           selectTextOnFocus
@@ -79,7 +79,7 @@ export default function OrderItem({ line, disabled, onDraftChange, onQuantityCha
         <Pressable
           disabled={disabled}
           accessibilityRole="button"
-          accessibilityLabel={`Increase quantity for ${line.name}`}
+          accessibilityLabel={`Aumentar a quantidade de ${line.name}`}
           onPress={() => adjustQuantity(1)}
           style={({ pressed }) => [styles.control, pressed && styles.pressed]}
         >
@@ -88,18 +88,18 @@ export default function OrderItem({ line, disabled, onDraftChange, onQuantityCha
         <Pressable
           disabled={disabled}
           accessibilityRole="button"
-          accessibilityLabel={`Remove ${line.name}`}
+          accessibilityLabel={`Remover ${line.name}`}
           onPress={() => {
             onDraftChange(false);
             onQuantityChange(() => 0);
           }}
           style={({ pressed }) => [styles.control, styles.remove, pressed && styles.pressed]}
         >
-          <Text style={styles.removeLabel}>Remove</Text>
+          <Text style={styles.removeLabel}>Remover</Text>
         </Pressable>
       </View>
       {invalid && (
-        <Text accessibilityLiveRegion="polite" style={styles.error}>Enter a positive whole number.</Text>
+        <Text accessibilityLiveRegion="polite" style={styles.error}>Introduza um número inteiro positivo.</Text>
       )}
     </View>
   );
